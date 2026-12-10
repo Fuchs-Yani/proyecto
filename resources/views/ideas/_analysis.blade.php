@@ -7,6 +7,7 @@
     $questions = $projectIdea->questions->sortBy('created_at');
     $answeredQuestions = $questions->filter(fn ($question) => $question->isAnswered());
     $requirement = $projectIdea->requirement;
+    $beneficiaryApprovalRequired = $requirement?->beneficiaryApprovalRequired() ?? ! ($projectIdea->organizer?->hasRole('profesor') ?? false);
 
     $requirementLabel = match ($requirement?->status) {
         \App\Models\ProjectRequirement::STATUS_DRAFT => 'Borrador',
@@ -28,8 +29,8 @@
         <div>
             <h3 class="text-sm font-bold text-white">Análisis y requerimientos</h3>
             <p class="mt-1 max-w-2xl text-xs text-neutral-500">
-                El equipo aceptado pregunta al beneficiario, redacta la lista de requerimientos y la envía.
-                El beneficiario y el profesor deben aprobarla antes de iniciar el proyecto.
+                El equipo aceptado consulta sobre el sistema, redacta los requerimientos y los envía.
+                {{ $beneficiaryApprovalRequired ? 'El beneficiario y el profesor deben aprobarlos antes de iniciar.' : 'Como esta idea fue publicada por un profesor, basta su aprobación para iniciar.' }}
             </p>
         </div>
         <span class="badge {{ $requirementBadge }}">
@@ -49,8 +50,11 @@
         <div class="panel-muted p-3">
             <p class="font-semibold text-neutral-200">3. Aprobaciones</p>
             <p class="mt-0.5 text-neutral-500">
-                {{ $requirement?->hasBeneficiaryApproval() ? 'Beneficiario ✓' : 'Beneficiario pendiente' }}
-                ·
+                @if ($beneficiaryApprovalRequired)
+                    {{ $requirement?->hasBeneficiaryApproval() ? 'Beneficiario ✓' : 'Beneficiario pendiente' }} ·
+                @else
+                    Beneficiario: no corresponde ·
+                @endif
                 {{ $requirement?->hasProfessorApproval() ? 'Profesor ✓' : 'Profesor pendiente' }}
             </p>
         </div>
@@ -196,9 +200,11 @@
 
         @if ($requirement)
             <div class="grid gap-2 sm:grid-cols-2">
-                <div class="rounded-xl border p-3 text-xs {{ $requirement->hasBeneficiaryApproval() ? 'border-accent/25 bg-accent/5' : 'border-white/5 bg-white/[0.02]' }}">
+                <div class="rounded-xl border p-3 text-xs {{ ! $beneficiaryApprovalRequired ? 'border-white/5 bg-white/[0.02]' : ($requirement->hasBeneficiaryApproval() ? 'border-accent/25 bg-accent/5' : 'border-white/5 bg-white/[0.02]') }}">
                     <p class="font-semibold text-neutral-200">Aprobación del beneficiario</p>
-                    @if ($requirement->hasBeneficiaryApproval())
+                    @if (! $beneficiaryApprovalRequired)
+                        <p class="mt-1 text-neutral-500">No corresponde para una idea publicada por un profesor.</p>
+                    @elseif ($requirement->hasBeneficiaryApproval())
                         <p class="mt-1 text-accent">
                             Aprobada por {{ $requirement->beneficiaryApprover->name ?? 'el beneficiario' }}
                             · {{ $requirement->beneficiary_approved_at?->format('d/m/Y H:i') }}
@@ -235,7 +241,7 @@
 
             @if ($requirement->isApproved())
                 <p class="rounded-xl border border-accent/25 bg-accent/5 px-4 py-3 text-sm text-accent">
-                    Requerimientos aprobados por el beneficiario y el profesor.
+                    {{ $beneficiaryApprovalRequired ? 'Requerimientos aprobados por el beneficiario y el profesor.' : 'Requerimientos aprobados por el profesor.' }}
                     @if ($projectIdea->status === 'available')
                         El profesor ya puede iniciar el proyecto.
                     @endif

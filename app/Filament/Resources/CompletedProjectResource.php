@@ -27,6 +27,7 @@ class CompletedProjectResource extends Resource
 
     protected static ?string $navigationLabel = 'Proyectos terminados';
 
+
     protected static ?string $modelLabel = 'proyecto terminado';
 
     protected static ?string $pluralModelLabel = 'proyectos terminados';

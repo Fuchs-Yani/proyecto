@@ -40,7 +40,13 @@
                 <span class="text-3xl font-black text-accent/60">
                     {{ \Illuminate\Support\Str::upper(\Illuminate\Support\Str::substr($projectIdea->title, 0, 2)) }}
                 </span>
-                <p class="text-sm text-neutral-400">Este proyecto no tiene una imagen final cargada.</p>
+                <p class="text-sm text-neutral-400">
+                    @if ($deliverySettings->final_image)
+                        No se cargó una imagen final.
+                    @else
+                        Imagen final: no requerida / no cargada.
+                    @endif
+                </p>
             </div>
         @endif
 
@@ -85,7 +91,9 @@
                             <span class="shrink-0 text-xs">↗</span>
                         </a>
                     @else
-                        <p class="text-sm text-neutral-500">Sin repositorio informado.</p>
+                        <p class="text-sm text-neutral-500">
+                            Repositorio: {{ $deliverySettings->repository ? 'no informado.' : 'no requerido / no cargado.' }}
+                        </p>
                     @endif
 
                     @foreach ([
@@ -99,7 +107,9 @@
                                 <span class="shrink-0 text-xs">↗</span>
                             </a>
                         @else
-                            <p class="text-sm text-neutral-600">{{ $label }}: no disponible.</p>
+                            <p class="text-sm text-neutral-600">
+                                {{ $label }}: {{ $deliverySettings->$key ? 'no cargado.' : 'no requerido / no cargado.' }}
+                            </p>
                         @endif
                     @endforeach
                 </section>

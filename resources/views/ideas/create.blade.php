@@ -2,7 +2,7 @@
     <x-slot name="header">
         <span class="eyebrow">Publicar</span>
         <h2 class="heading mt-1">Nueva idea</h2>
-        <p class="subheading">Publicá una necesidad o propuesta para que los estudiantes se postulen.</p>
+        <p class="subheading">{{ auth()->user()->hasRole('profesor') ? 'Describí el sistema que necesitás y los estudiantes podrán postularse para desarrollarlo.' : 'Publicá una necesidad o propuesta para que los estudiantes se postulen.' }}</p>
     </x-slot>
 
     <div class="mx-auto max-w-2xl px-4 py-6">
@@ -52,7 +52,11 @@
             </div>
 
             <p class="rounded-xl border border-white/5 bg-white/[0.02] p-3 text-xs text-neutral-500">
+                @if (auth()->user()->hasRole('profesor'))
+                    La idea se publicará como <b class="text-neutral-200">Disponible</b>. Como profesor, vos vas a revisar y aprobar los requerimientos del sistema.
+                @else
                 La idea se publicará como <b class="text-neutral-200">Disponible</b> para que los estudiantes puedan postularse. Recordá que se permite <b class="text-neutral-200">una idea por beneficiario</b>.
+                @endif
             </p>
 
             <div class="flex items-center justify-end gap-2 border-t border-white/5 pt-4">

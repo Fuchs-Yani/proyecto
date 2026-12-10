@@ -84,6 +84,9 @@ class RolesAndPermissionsSeeder extends Seeder
         $profesorRole->syncPermissions([
             'ViewAny:ProjectIdea',
             'View:ProjectIdea',
+            'Create:ProjectIdea',
+            'Update:ProjectIdea',
+            'Delete:ProjectIdea',
             'ViewAny:Assignment',
             'View:Assignment',
             'Update:Assignment',

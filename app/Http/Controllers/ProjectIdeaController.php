@@ -92,6 +92,7 @@ class ProjectIdeaController extends Controller
         }
 
         User::professors()
+            ->whereKeyNot(auth()->id())
             ->get()
             ->each(fn (User $professor) => $professor->notify(new ProjectIdeaSubmitted($idea)));
 
@@ -240,7 +241,7 @@ class ProjectIdeaController extends Controller
 
         if (! $projectIdea->requirementsApproved()) {
             return back()->withErrors([
-                'start' => 'Antes de iniciar, el beneficiario y el profesor deben aprobar la lista de requerimientos.',
+                'start' => 'Antes de iniciar, deben estar aprobadas las condiciones de revisión de los requerimientos.',
             ]);
         }
 
@@ -263,10 +264,10 @@ class ProjectIdeaController extends Controller
         return back()->with('status', $status);
     }
 
-    // GET /mis-ideas - el beneficiario ve únicamente las ideas que publicó
+    // GET /mis-ideas - beneficiarios y profesores ven las ideas que publicaron
     public function mine(Request $request)
     {
-        abort_unless(auth()->user()->hasRole('beneficiario'), 403);
+        abort_unless(auth()->user()->hasAnyRole(['beneficiario', 'profesor']), 403);
 
         $ideas = ProjectIdea::query()
             ->with([

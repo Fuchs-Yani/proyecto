@@ -2,6 +2,7 @@
 
 namespace App\Http\Controllers;
 
+use App\Models\ProjectDeliverySetting;
 use App\Models\ProjectIdea;
 use Illuminate\Http\Request;
 use Illuminate\View\View;
@@ -44,7 +45,8 @@ class CompletedProjectController extends Controller
 
         $team = $projectIdea->teamMembers();
         $deliverables = $projectIdea->deliverableUrls();
+        $deliverySettings = ProjectDeliverySetting::current();
 
-        return view('completed.show', compact('projectIdea', 'team', 'deliverables'));
+        return view('completed.show', compact('projectIdea', 'team', 'deliverables', 'deliverySettings'));
     }
 }

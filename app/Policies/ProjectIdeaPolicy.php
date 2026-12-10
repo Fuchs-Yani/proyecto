@@ -25,6 +25,12 @@ class ProjectIdeaPolicy
 
     public function create(AuthUser $authUser): bool
     {
+        // El profesor administra ideas propias desde su panel y no depende de
+        // que el permiso se haya propagado previamente a la base de datos.
+        if (method_exists($authUser, 'hasRole') && $authUser->hasRole('profesor')) {
+            return true;
+        }
+
         if (! $authUser->can('Create:ProjectIdea')) {
             return false;
         }
@@ -177,6 +183,7 @@ class ProjectIdeaPolicy
         }
 
         return $authUser->hasRole('beneficiario')
+            && $requirement->beneficiaryApprovalRequired()
             && $projectIdea->organizer_id === $authUser->id
             && ! $requirement->hasBeneficiaryApproval();
     }

@@ -135,7 +135,10 @@
         @can('complete', $projectIdea)
             @php
                 $checklist = $projectIdea->completionChecklist();
-                $pendingCount = collect($checklist)->where('completed', false)->count();
+                $pendingCount = collect($checklist)
+                    ->where('required', true)
+                    ->where('completed', false)
+                    ->count();
             @endphp
 
             <section class="space-y-3 rounded-2xl border border-accent/20 bg-accent/[0.04] p-5">
@@ -154,14 +157,21 @@
 
                 <ul class="grid gap-2 sm:grid-cols-2">
                     @foreach ($checklist as $item)
-                        <li class="flex items-start gap-2 rounded-xl border border-white/5 bg-white/[0.02] px-3 py-2 text-sm {{ $item['completed'] ? 'text-neutral-300' : 'text-neutral-500' }}">
-                            <span class="mt-0.5 flex h-5 w-5 shrink-0 items-center justify-center rounded-full text-[11px] font-bold {{ $item['completed'] ? 'bg-accent text-ink-950' : 'bg-white/10 text-neutral-400' }}">
-                                {{ $item['completed'] ? '✓' : '!' }}
+                        <li class="flex items-start gap-2 rounded-xl border border-white/5 bg-white/[0.02] px-3 py-2 text-sm {{ $item['completed'] ? 'text-neutral-300' : ($item['required'] ? 'text-neutral-500' : 'text-neutral-400') }}">
+                            <span class="mt-0.5 flex h-5 w-5 shrink-0 items-center justify-center rounded-full text-[11px] font-bold {{ $item['completed'] ? 'bg-accent text-ink-950' : ($item['required'] ? 'bg-white/10 text-neutral-400' : 'bg-white/5 text-neutral-600') }}">
+                                {{ $item['completed'] ? '✓' : ($item['required'] ? '!' : '–') }}
                             </span>
                             <span>
-                                <span class="block font-medium">{{ $item['label'] }}</span>
+                                <span class="flex flex-wrap items-center gap-2 font-medium">
+                                    {{ $item['label'] }}
+                                    <span class="badge {{ $item['required'] ? 'badge-amber' : '' }}">
+                                        {{ $item['required'] ? 'Obligatorio' : 'Opcional' }}
+                                    </span>
+                                </span>
                                 @unless ($item['completed'])
-                                    <span class="block text-xs">{{ $item['hint'] }}</span>
+                                    <span class="block text-xs">
+                                        {{ $item['required'] ? $item['hint'] : 'No es obligatorio; podés cargarlo si está disponible.' }}
+                                    </span>
                                 @endunless
                             </span>
                         </li>
@@ -174,12 +184,19 @@
                     @csrf
 
                     <div class="grid gap-3 md:grid-cols-2">
-                        <div class="space-y-1">
+                        <div class="space-y-1" x-data="{ fileName: 'Ningún archivo seleccionado' }">
                             <label for="requirements_pdf" class="block text-[11px] font-semibold uppercase tracking-[0.14em] text-neutral-400">
                                 Requerimientos (PDF)
                             </label>
                             <input id="requirements_pdf" type="file" name="requirements_pdf" accept="application/pdf"
-                                class="field file:mr-3 file:rounded-lg file:border-0 file:bg-accent/15 file:px-3 file:py-1.5 file:text-xs file:font-semibold file:text-accent">
+                                class="peer sr-only"
+                                x-on:change="fileName = $event.target.files.length ? $event.target.files[0].name : 'Ningún archivo seleccionado'">
+                            <div class="flex flex-wrap items-center gap-3">
+                                <label for="requirements_pdf" class="inline-flex cursor-pointer items-center rounded-xl border border-white/10 bg-white/5 px-4 py-2 text-sm font-medium text-neutral-200 transition hover:border-white/25 hover:bg-white/10 peer-focus-visible:ring-2 peer-focus-visible:ring-accent/40">
+                                    Seleccionar PDF
+                                </label>
+                                <span class="text-sm text-neutral-500" x-text="fileName">Ningún archivo seleccionado</span>
+                            </div>
                             <p class="text-xs text-neutral-500">
                                 @if ($projectIdea->requirements_pdf_path)
                                     Ya hay un documento cargado. Subí uno nuevo solo si querés reemplazarlo.
@@ -190,12 +207,19 @@
                             @error('requirements_pdf')<p class="text-sm text-rose-400">{{ $message }}</p>@enderror
                         </div>
 
-                        <div class="space-y-1">
+                        <div class="space-y-1" x-data="{ fileName: 'Ningún archivo seleccionado' }">
                             <label for="tests_pdf" class="block text-[11px] font-semibold uppercase tracking-[0.14em] text-neutral-400">
                                 Pruebas (PDF)
                             </label>
                             <input id="tests_pdf" type="file" name="tests_pdf" accept="application/pdf"
-                                class="field file:mr-3 file:rounded-lg file:border-0 file:bg-accent/15 file:px-3 file:py-1.5 file:text-xs file:font-semibold file:text-accent">
+                                class="peer sr-only"
+                                x-on:change="fileName = $event.target.files.length ? $event.target.files[0].name : 'Ningún archivo seleccionado'">
+                            <div class="flex flex-wrap items-center gap-3">
+                                <label for="tests_pdf" class="inline-flex cursor-pointer items-center rounded-xl border border-white/10 bg-white/5 px-4 py-2 text-sm font-medium text-neutral-200 transition hover:border-white/25 hover:bg-white/10 peer-focus-visible:ring-2 peer-focus-visible:ring-accent/40">
+                                    Seleccionar PDF
+                                </label>
+                                <span class="text-sm text-neutral-500" x-text="fileName">Ningún archivo seleccionado</span>
+                            </div>
                             <p class="text-xs text-neutral-500">
                                 @if ($projectIdea->tests_pdf_path)
                                     Ya hay un documento cargado. Subí uno nuevo solo si querés reemplazarlo.
@@ -206,12 +230,19 @@
                             @error('tests_pdf')<p class="text-sm text-rose-400">{{ $message }}</p>@enderror
                         </div>
 
-                        <div class="space-y-1 md:col-span-2">
+                        <div class="space-y-1 md:col-span-2" x-data="{ fileName: 'Ningún archivo seleccionado' }">
                             <label for="final_image" class="block text-[11px] font-semibold uppercase tracking-[0.14em] text-neutral-400">
                                 Imagen del sistema terminado
                             </label>
                             <input id="final_image" type="file" name="final_image" accept="image/*"
-                                class="field file:mr-3 file:rounded-lg file:border-0 file:bg-accent/15 file:px-3 file:py-1.5 file:text-xs file:font-semibold file:text-accent">
+                                class="peer sr-only"
+                                x-on:change="fileName = $event.target.files.length ? $event.target.files[0].name : 'Ningún archivo seleccionado'">
+                            <div class="flex flex-wrap items-center gap-3">
+                                <label for="final_image" class="inline-flex cursor-pointer items-center rounded-xl border border-white/10 bg-white/5 px-4 py-2 text-sm font-medium text-neutral-200 transition hover:border-white/25 hover:bg-white/10 peer-focus-visible:ring-2 peer-focus-visible:ring-accent/40">
+                                    Seleccionar imagen
+                                </label>
+                                <span class="text-sm text-neutral-500" x-text="fileName">Ningún archivo seleccionado</span>
+                            </div>
                             <p class="text-xs text-neutral-500">
                                 @if ($projectIdea->final_image_path)
                                     Ya hay una imagen cargada. Subí una nueva solo si querés reemplazarla.

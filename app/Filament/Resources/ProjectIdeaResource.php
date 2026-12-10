@@ -23,6 +23,7 @@ class ProjectIdeaResource extends Resource
 
     protected static ?string $navigationLabel = 'Ideas y proyectos';
 
+
     protected static ?string $modelLabel = 'idea/proyecto';
 
     protected static ?string $pluralModelLabel = 'ideas y proyectos';

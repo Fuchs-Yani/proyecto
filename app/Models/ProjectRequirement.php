@@ -76,6 +76,13 @@ class ProjectRequirement extends Model
         return $this->professor_approved_at !== null;
     }
 
+    public function beneficiaryApprovalRequired(): bool
+    {
+        $this->loadMissing('projectIdea.organizer');
+
+        return ! ($this->projectIdea?->organizer?->hasRole('profesor') ?? false);
+    }
+
     /**
      * Guarda el borrador redactado por el equipo. Cualquier cambio posterior
      * invalida las aprobaciones anteriores.
@@ -140,7 +147,8 @@ class ProjectRequirement extends Model
             $this->professor_approved_by = $user->id;
         }
 
-        if ($this->hasBeneficiaryApproval() && $this->hasProfessorApproval()) {
+        if ((! $this->beneficiaryApprovalRequired() || $this->hasBeneficiaryApproval())
+            && $this->hasProfessorApproval()) {
             $this->status = self::STATUS_APPROVED;
         }
 

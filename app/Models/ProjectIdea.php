@@ -2,6 +2,7 @@
 
 namespace App\Models;
 
+use App\Models\ProjectDeliverySetting;
 use Illuminate\Database\Eloquent\Builder;
 use Illuminate\Database\Eloquent\Factories\HasFactory;
 use Illuminate\Database\Eloquent\Model;
@@ -205,42 +206,54 @@ class ProjectIdea extends Model
      * Requisitos que debe cumplir el equipo para cerrar la entrega.
      *
      * @param  array<int, string>  $incomingFiles  Archivos que se están subiendo en este cierre.
-     * @return array<int, array{key: string, label: string, completed: bool, hint: string}>
+     * @return array<int, array{key: string, setting: string, label: string, completed: bool, required: bool, hint: string}>
      */
     public function completionChecklist(array $incomingFiles = []): array
     {
-        $hasFile = fn (string $key, ?string $path): bool => in_array($key, $incomingFiles, true) || filled($path);
+        $hasFile = fn (string $key, ?string $path): bool => in_array($key, $incomingFiles, true)
+            || (filled($path) && Storage::disk('public')->exists($path));
+        $settings = ProjectDeliverySetting::current();
 
         return [
             [
                 'key' => 'testing',
-                'label' => 'Etapa de Pruebas aprobada',
+                'setting' => 'testing_stage',
+                'label' => ProjectDeliverySetting::REQUIREMENTS['testing_stage']['label'],
                 'completed' => $this->testingStageApproved(),
-                'hint' => 'El profesor debe aprobar al menos un avance de la etapa Pruebas.',
+                'required' => $settings->testing_stage,
+                'hint' => ProjectDeliverySetting::REQUIREMENTS['testing_stage']['hint'],
             ],
             [
                 'key' => 'repository',
-                'label' => 'Repositorio del proyecto',
+                'setting' => 'repository',
+                'label' => ProjectDeliverySetting::REQUIREMENTS['repository']['label'],
                 'completed' => filled($this->repository_url),
-                'hint' => 'Cargá el enlace del repositorio desde el inicio del proyecto.',
+                'required' => $settings->repository,
+                'hint' => ProjectDeliverySetting::REQUIREMENTS['repository']['hint'],
             ],
             [
                 'key' => 'requirements_pdf',
-                'label' => 'Documentación de requerimientos en PDF',
+                'setting' => 'requirements_pdf',
+                'label' => ProjectDeliverySetting::REQUIREMENTS['requirements_pdf']['label'],
                 'completed' => $hasFile('requirements_pdf', $this->requirements_pdf_path),
-                'hint' => 'Adjuntá el documento final de requerimientos en formato PDF.',
+                'required' => $settings->requirements_pdf,
+                'hint' => ProjectDeliverySetting::REQUIREMENTS['requirements_pdf']['hint'],
             ],
             [
                 'key' => 'tests_pdf',
-                'label' => 'Documentación de pruebas en PDF',
+                'setting' => 'tests_pdf',
+                'label' => ProjectDeliverySetting::REQUIREMENTS['tests_pdf']['label'],
                 'completed' => $hasFile('tests_pdf', $this->tests_pdf_path),
-                'hint' => 'Adjuntá el informe de pruebas realizadas en formato PDF.',
+                'required' => $settings->tests_pdf,
+                'hint' => ProjectDeliverySetting::REQUIREMENTS['tests_pdf']['hint'],
             ],
             [
                 'key' => 'final_image',
-                'label' => 'Imagen del sistema terminado',
+                'setting' => 'final_image',
+                'label' => ProjectDeliverySetting::REQUIREMENTS['final_image']['label'],
                 'completed' => $hasFile('final_image', $this->final_image_path),
-                'hint' => 'Subí una captura o imagen del producto final para exhibirlo.',
+                'required' => $settings->final_image,
+                'hint' => ProjectDeliverySetting::REQUIREMENTS['final_image']['hint'],
             ],
         ];
     }
@@ -258,6 +271,7 @@ class ProjectIdea extends Model
         }
 
         return collect($this->completionChecklist($incomingFiles))
+            ->where('required', true)
             ->where('completed', false)
             ->pluck('hint')
             ->values()
@@ -271,7 +285,7 @@ class ProjectIdea extends Model
      */
     public function deliverableUrls(): array
     {
-        $url = fn (?string $path): ?string => filled($path)
+        $url = fn (?string $path): ?string => filled($path) && Storage::disk('public')->exists($path)
             ? Storage::disk('public')->url($path)
             : null;
 

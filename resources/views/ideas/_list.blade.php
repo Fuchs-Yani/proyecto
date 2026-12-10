@@ -49,11 +49,11 @@
                     <p class="mt-1 text-xs text-neutral-500">
                         📝 Requerimientos: {{ $requirementStatusLabel }}
                         @if ($idea->requirementsApproved())
-                            · ✓ beneficiario y profesor
+                            · ✓ {{ $idea->requirement->beneficiaryApprovalRequired() ? 'beneficiario y profesor' : 'profesor' }}
                         @elseif ($idea->requirement->hasBeneficiaryApproval())
                             · falta aprobación del profesor
                         @elseif ($idea->requirement->hasProfessorApproval())
-                            · falta aprobación del beneficiario
+                            · {{ $idea->requirement->beneficiaryApprovalRequired() ? 'falta aprobación del beneficiario' : 'aprobado por el profesor' }}
                         @endif
                     </p>
                 @endif

@@ -16,7 +16,7 @@ test('solo el administrador puede acceder al panel', function () {
     $this->actingAs($admin)->get('/admin/shield/roles')->assertOk();
 });
 
-test('los demas roles no pueden acceder al panel', function (string $role) {
+test('los roles que no son administradores no pueden acceder al panel', function (string $role) {
     $user = User::factory()->create();
     $user->assignRole($role);
 

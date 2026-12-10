@@ -39,7 +39,7 @@ class ProjectRequirementController extends Controller
 
     /**
      * PATCH /ideas/{projectIdea}/requerimientos/enviar
-     * El equipo envía la lista para la aprobación del beneficiario y del profesor.
+     * El equipo envía la lista para aprobación. Las ideas de profesor solo requieren su aprobación.
      */
     public function submit(ProjectIdea $projectIdea): RedirectResponse
     {
@@ -70,16 +70,21 @@ class ProjectRequirementController extends Controller
         $projectIdea->organizer?->notify(new ProjectRequirementSubmitted($projectIdea));
 
         User::professors()
+            ->whereKeyNot(auth()->id())
             ->get()
             ->each(fn (User $professor) => $professor->notify(new ProjectRequirementSubmitted($projectIdea)));
 
-        return back()->with('status', 'Requerimientos enviados. Deben aprobarlos el beneficiario y el profesor.');
+        $reviewers = $projectIdea->organizer?->hasRole('profesor')
+            ? 'El profesor debe aprobarlos.'
+            : 'Deben aprobarlos el beneficiario y el profesor.';
+
+        return back()->with('status', 'Requerimientos enviados. '.$reviewers);
     }
 
     /**
      * PATCH /ideas/{projectIdea}/requerimientos/aprobar
-     * El beneficiario dueño y el profesor aprueban la lista. Se requieren
-     * ambas aprobaciones para habilitar el inicio del proyecto.
+     * En las ideas de profesor basta su aprobación; en las de beneficiario se
+     * conservan las aprobaciones del beneficiario y del profesor.
      */
     public function approve(ProjectIdea $projectIdea): RedirectResponse
     {
@@ -103,7 +108,7 @@ class ProjectRequirementController extends Controller
         $requirement = $requirement->fresh();
 
         if (! $requirement->isApproved()) {
-            $missing = $requirement->hasBeneficiaryApproval()
+            $missing = ! $requirement->hasProfessorApproval()
                 ? 'Falta la aprobación del profesor.'
                 : 'Falta la aprobación del beneficiario.';
 
@@ -114,7 +119,9 @@ class ProjectRequirementController extends Controller
         $projectIdea->syncDevelopmentStatus();
         $this->notifyApproved($projectIdea, $user);
 
-        $status = 'Requerimientos aprobados por el beneficiario y el profesor.';
+        $status = $requirement->beneficiaryApprovalRequired()
+            ? 'Requerimientos aprobados por el beneficiario y el profesor.'
+            : 'Requerimientos aprobados por el profesor.';
 
         if ($projectIdea->fresh()->status === 'in_development') {
             $status .= ' El proyecto pasó a desarrollo.';

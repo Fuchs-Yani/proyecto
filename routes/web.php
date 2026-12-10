@@ -7,6 +7,7 @@ use App\Http\Controllers\HomeController;
 use App\Http\Controllers\NotificationController;
 use App\Http\Controllers\ProfileController;
 use App\Http\Controllers\ProjectCompletionController;
+use App\Http\Controllers\ProjectDeliverySettingsController;
 use App\Http\Controllers\ProjectIdeaController;
 use App\Http\Controllers\ProjectQuestionController;
 use App\Http\Controllers\ProjectRequirementController;
@@ -222,6 +223,9 @@ Route::get('/proyectos-terminados', [CompletedProjectController::class, 'index']
 Route::get('/proyectos-terminados/{projectIdea}', [CompletedProjectController::class, 'show'])->name('completed.show');
 
 Route::middleware('auth')->group(function () {
+    Route::get('/profesor/requisitos-entrega', [ProjectDeliverySettingsController::class, 'edit'])->name('professor.delivery-settings.edit');
+    Route::patch('/profesor/requisitos-entrega', [ProjectDeliverySettingsController::class, 'update'])->name('professor.delivery-settings.update');
+
     Route::get('/profile', [ProfileController::class, 'edit'])->name('profile.edit');
     Route::patch('/profile', [ProfileController::class, 'update'])->name('profile.update');
     Route::delete('/profile', [ProfileController::class, 'destroy'])->name('profile.destroy');

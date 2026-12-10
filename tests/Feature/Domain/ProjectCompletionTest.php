@@ -2,6 +2,7 @@
 
 use App\Models\Assignment;
 use App\Models\ProjectIdea;
+use App\Models\ProjectDeliverySetting;
 use App\Models\ProjectUpdate;
 use App\Models\User;
 use Database\Seeders\RolesAndPermissionsSeeder;
@@ -93,6 +94,25 @@ test('el detalle del proyecto terminado muestra la imagen y los enlaces de la do
         ->assertDontSee('<iframe', false);
 });
 
+test('el detalle terminado no muestra enlaces a entregables que faltan en el disco', function () {
+    $idea = ProjectIdea::factory()->create([
+        'status' => 'completed',
+        'repository_url' => 'https://github.com/camila/facturacion',
+        'requirements_pdf_path' => 'project-deliverables/missing-requirements.pdf',
+        'tests_pdf_path' => 'project-deliverables/missing-tests.pdf',
+        'final_image_path' => 'project-deliverables/missing-image.png',
+    ]);
+
+    $this->get("/proyectos-terminados/{$idea->id}")
+        ->assertOk()
+        ->assertSee('No se cargó una imagen final.')
+        ->assertSee('Documento de requerimientos: no cargado.')
+        ->assertSee('Informe de pruebas: no cargado.')
+        ->assertDontSee('missing-requirements.pdf')
+        ->assertDontSee('missing-tests.pdf')
+        ->assertDontSee('missing-image.png');
+});
+
 test('un proyecto que no esta terminado no muestra su detalle como terminado', function () {
     $idea = ProjectIdea::factory()->create(['status' => 'in_development']);
 
@@ -140,6 +160,46 @@ test('no se puede finalizar si la etapa de pruebas no esta aprobada', function (
 
     expect($idea->fresh()->status)->toBe('in_development')
         ->and($idea->fresh()->completed_at)->toBeNull();
+});
+
+test('los cinco requisitos son obligatorios de forma predeterminada', function () {
+    [$idea, , , $assignment] = completionScenario();
+    completionApprovedTesting($assignment);
+
+    expect(ProjectDeliverySetting::current()->only(array_keys(ProjectDeliverySetting::REQUIREMENTS)))
+        ->toBe([
+            'testing_stage' => true,
+            'repository' => true,
+            'requirements_pdf' => true,
+            'tests_pdf' => true,
+            'final_image' => true,
+        ])
+        ->and(collect($idea->completionChecklist())->pluck('required')->every(fn (bool $required): bool => $required))->toBeTrue();
+
+    $this->actingAs($idea->assignments()->first()->student)
+        ->post("/ideas/{$idea->id}/finalizar")
+        ->assertSessionHasErrors('completion');
+});
+
+test('se puede finalizar sin cargar un requisito que el profesor marcó como opcional', function () {
+    [$idea, , $student, $assignment] = completionScenario();
+    completionApprovedTesting($assignment);
+
+    ProjectDeliverySetting::current()->update(['final_image' => false]);
+
+    $this->actingAs($student)
+        ->post("/ideas/{$idea->id}/finalizar", [
+            'requirements_pdf' => UploadedFile::fake()->create('requerimientos.pdf', 200, 'application/pdf'),
+            'tests_pdf' => UploadedFile::fake()->create('pruebas.pdf', 200, 'application/pdf'),
+        ])
+        ->assertRedirect(route('completed.show', $idea));
+
+    expect($idea->fresh()->status)->toBe('completed')
+        ->and($idea->fresh()->final_image_path)->toBeNull();
+
+    $this->get("/proyectos-terminados/{$idea->id}")
+        ->assertOk()
+        ->assertSee('Imagen final: no requerida / no cargada.');
 });
 
 test('no se puede finalizar si falta el repositorio del proyecto', function () {

@@ -3,11 +3,11 @@
         <div class="flex flex-wrap items-start justify-between gap-4">
             <div>
                 <span class="eyebrow">Mis proyectos</span>
-                <h2 class="heading mt-1">Mis ideas</h2>
+                <h2 class="heading mt-1">{{ auth()->user()->hasRole('profesor') ? 'Ideas Propias' : 'Mis ideas' }}</h2>
                 <p class="subheading">Acá están las ideas que publicaste. Podés revisar su estado, adjuntos y postulaciones.</p>
             </div>
             @can('create', App\Models\ProjectIdea::class)
-                <a href="{{ route('ideas.create') }}" class="btn-primary whitespace-nowrap">Nueva idea</a>
+                <a href="{{ route('ideas.create') }}" class="btn-primary whitespace-nowrap">{{ auth()->user()->hasRole('profesor') ? 'Crear idea' : 'Nueva idea' }}</a>
             @endcan
         </div>
     </x-slot>
