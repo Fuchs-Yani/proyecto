@@ -8,6 +8,7 @@ use App\Models\ProjectUpdate;
 use App\Models\Tag;
 use App\Models\User;
 use App\Notifications\ApplicationReviewed;
+use App\Notifications\ProjectCancelled;
 use App\Notifications\ProjectIdeaReviewed;
 use App\Notifications\ProjectIdeaSubmitted;
 use Illuminate\Database\Eloquent\Collection;
@@ -134,7 +135,11 @@ class ProjectIdeaController extends Controller
             ]);
         }
 
+        $projectIdea->refresh();
         $this->notifyRejectedApplications($pendingApplications);
+        $projectIdea->teamMembers()->each(
+            fn (User $student) => $student->notify(new ProjectCancelled($projectIdea)),
+        );
 
         return back()->with('status', 'Idea cancelada. Se conservaron las postulaciones y los avances.');
     }

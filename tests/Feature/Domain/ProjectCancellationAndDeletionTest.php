@@ -237,7 +237,10 @@ test('cancelar una idea rechaza las postulaciones pendientes y conserva las acep
 
     expect($pending->fresh()->status)->toBe(Assignment::STATUS_REJECTED)
         ->and($accepted->fresh()->status)->toBe(Assignment::STATUS_ACCEPTED)
-        ->and($idea->fresh()->status)->toBe('cancelled');
+        ->and($idea->fresh()->status)->toBe('cancelled')
+        ->and($pendingStudent->notifications()->first()?->data['type'])->toBe('application_reviewed')
+        ->and($acceptedStudent->notifications()->first()?->data['type'])->toBe('project_cancelled')
+        ->and($acceptedStudent->notifications()->first()?->data['message'])->toContain('falta de presupuesto');
 });
 
 test('no se puede cancelar una idea sin indicar el motivo', function () {

@@ -4,6 +4,8 @@ namespace App\Http\Controllers;
 
 use App\Models\Assignment;
 use App\Models\ProjectIdea;
+use App\Models\User;
+use App\Notifications\ProjectCompleted;
 use Illuminate\Http\RedirectResponse;
 use Illuminate\Http\Request;
 use Illuminate\Support\Facades\DB;
@@ -138,6 +140,15 @@ class ProjectCompletionController extends Controller
         }
 
         Storage::disk('public')->delete(array_filter($oldPaths));
+
+        $recipients = $completedIdea->teamMembers()
+            ->push($completedIdea->organizer)
+            ->filter()
+            ->unique('id');
+
+        $recipients->each(
+            fn (User $user) => $user->notify(new ProjectCompleted($completedIdea)),
+        );
 
         return redirect()
             ->route('completed.show', $completedIdea)

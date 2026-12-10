@@ -156,7 +156,7 @@ test('no se puede finalizar si falta el repositorio del proyecto', function () {
 });
 
 test('el equipo finaliza el proyecto con repositorio, PDF y imagen', function () {
-    [$idea, , $student, $assignment] = completionScenario();
+    [$idea, $beneficiary, $student, $assignment] = completionScenario();
     completionApprovedTesting($assignment);
 
     $this->actingAs($student)
@@ -181,7 +181,10 @@ test('el equipo finaliza el proyecto con repositorio, PDF y imagen', function ()
         ->and(Storage::disk('public')->exists($idea->tests_pdf_path))->toBeTrue()
         ->and(Storage::disk('public')->exists($idea->final_image_path))->toBeTrue()
         ->and($assignment->status)->toBe(Assignment::STATUS_COMPLETED)
-        ->and($assignment->finished_at)->not->toBeNull();
+        ->and($assignment->finished_at)->not->toBeNull()
+        ->and($beneficiary->notifications()->first()?->data['type'])->toBe('project_completed')
+        ->and($student->notifications()->first()?->data['type'])->toBe('project_completed')
+        ->and($beneficiary->notifications()->first()?->data['url'])->toBe(route('completed.show', $idea));
 
     $this->get("/proyectos-terminados/{$idea->id}")
         ->assertOk()
