@@ -1,7 +1,7 @@
 <section>
     <header>
-        <h3 class="text-base font-bold text-slate-900">Datos personales</h3>
-        <p class="mt-1 text-sm text-slate-500">Actualizá tu nombre, correo y foto de perfil.</p>
+        <h3 class="text-base font-bold text-white">Datos personales</h3>
+        <p class="mt-1 text-sm text-neutral-500">Actualizá tu nombre, correo y foto de perfil.</p>
     </header>
 
     <form id="send-verification" method="post" action="{{ route('verification.send') }}">
@@ -14,22 +14,22 @@
 
         <div>
             <x-input-label :value="__('Foto de perfil')" />
-            <div class="mt-2 flex flex-wrap items-center gap-4 rounded-lg border border-slate-200 bg-slate-50 p-4">
+            <div class="mt-2 flex flex-wrap items-center gap-4 rounded-xl border border-white/5 bg-white/[0.02] p-4">
                 <x-avatar :user="$user" size="h-16 w-16" />
 
                 <div class="min-w-0 flex-1 space-y-2">
                     <input id="profile_photo" name="profile_photo" type="file" accept=".jpg,.jpeg,.png,.webp,.gif" class="peer sr-only">
                     <div class="flex flex-wrap items-center gap-3">
-                        <label for="profile_photo" class="inline-flex cursor-pointer items-center rounded-md bg-slate-900 px-4 py-2 text-sm font-medium text-white transition hover:bg-slate-800 peer-focus-visible:ring-2 peer-focus-visible:ring-slate-400 peer-focus-visible:ring-offset-2">
+                        <label for="profile_photo" class="btn-primary cursor-pointer">
                             {{ $user->profile_photo_path ? 'Cambiar foto' : 'Subir foto' }}
                         </label>
-                        <span id="profile_photo_name" class="text-sm text-slate-600">Ningún archivo seleccionado</span>
+                        <span id="profile_photo_name" class="text-sm text-neutral-500">Ningún archivo seleccionado</span>
                     </div>
-                    <p class="text-xs text-slate-500">JPG, PNG, WEBP o GIF · máximo 2 MB. Es opcional.</p>
+                    <p class="text-xs text-neutral-500">JPG, PNG, WEBP o GIF · máximo 2 MB. Es opcional.</p>
 
                     @if ($user->profile_photo_path)
-                        <label class="inline-flex items-center gap-2 text-sm text-slate-600">
-                            <input type="checkbox" name="remove_profile_photo" value="1" class="rounded border-slate-300 text-slate-900 focus:ring-slate-900">
+                        <label class="inline-flex items-center gap-2 text-sm text-neutral-400">
+                            <input type="checkbox" name="remove_profile_photo" value="1" class="h-4 w-4 rounded border-white/15 bg-ink-900 text-accent focus:ring-accent/40">
                             Quitar foto actual
                         </label>
                     @endif
@@ -42,22 +42,22 @@
         <div class="grid gap-4 sm:grid-cols-2">
             <div>
                 <x-input-label for="name" :value="__('Nombre y apellido')" />
-                <x-text-input id="name" name="name" type="text" class="mt-1 block w-full border-slate-300 focus:border-slate-900 focus:ring-slate-900" :value="old('name', $user->name)" required autofocus autocomplete="name" />
+                <x-text-input id="name" name="name" type="text" class="mt-1" :value="old('name', $user->name)" required autofocus autocomplete="name" />
                 <x-input-error class="mt-2" :messages="$errors->get('name')" />
             </div>
 
             <div>
                 <x-input-label for="email" :value="__('Correo electrónico')" />
-                <x-text-input id="email" name="email" type="email" class="mt-1 block w-full border-slate-300 focus:border-slate-900 focus:ring-slate-900" :value="old('email', $user->email)" required autocomplete="username" />
+                <x-text-input id="email" name="email" type="email" class="mt-1" :value="old('email', $user->email)" required autocomplete="username" />
                 <x-input-error class="mt-2" :messages="$errors->get('email')" />
             </div>
         </div>
 
         @if ($user instanceof \Illuminate\Contracts\Auth\MustVerifyEmail && ! $user->hasVerifiedEmail())
-            <div class="rounded-lg border border-amber-200 bg-amber-50 px-4 py-3 text-sm text-amber-900">
+            <div class="rounded-xl border border-amber-400/25 bg-amber-400/5 px-4 py-3 text-sm text-amber-200">
                 <p>
                     Tu correo electrónico no está verificado.
-                    <button form="send-verification" class="font-semibold underline underline-offset-2 hover:text-amber-950">
+                    <button form="send-verification" class="font-semibold underline underline-offset-2 hover:text-white">
                         Reenviar correo de verificación
                     </button>
                 </p>
@@ -71,23 +71,23 @@
         @if ($user->hasRole('beneficiario') || filled($user->institution_name))
             <div>
                 <x-input-label for="institution_name" :value="__('Institución u organización')" />
-                <x-text-input id="institution_name" name="institution_name" type="text" class="mt-1 block w-full border-slate-300 focus:border-slate-900 focus:ring-slate-900" :value="old('institution_name', $user->institution_name)" autocomplete="organization" placeholder="Ej. Nombre de la institución" />
-                <p class="mt-1 text-xs text-slate-500">Nombre de la institución u organización que representás.</p>
+                <x-text-input id="institution_name" name="institution_name" type="text" class="mt-1" :value="old('institution_name', $user->institution_name)" autocomplete="organization" placeholder="Ej. Nombre de la institución" />
+                <p class="mt-1 text-xs text-neutral-500">Nombre de la institución u organización que representás.</p>
                 <x-input-error class="mt-2" :messages="$errors->get('institution_name')" />
             </div>
         @endif
 
         @if ($user->hasRole('student'))
-            <div class="rounded-lg border border-slate-200 bg-slate-50 px-4 py-3">
-                <p class="text-xs font-semibold uppercase tracking-wide text-slate-500">Año de la carrera</p>
-                <p class="mt-1 text-sm font-medium text-slate-900">
+            <div class="rounded-xl border border-white/5 bg-white/[0.02] px-4 py-3">
+                <p class="text-xs font-semibold uppercase tracking-wide text-neutral-500">Año de la carrera</p>
+                <p class="mt-1 text-sm font-medium text-neutral-100">
                     {{ $user->career_year ? $user->career_year.'° año' : 'Sin definir' }}
                 </p>
             </div>
         @endif
 
-        <div class="flex flex-wrap items-center justify-end gap-3 border-t border-slate-100 pt-4">
-            <button type="submit" class="rounded-md bg-slate-900 px-4 py-2 text-sm font-semibold text-white transition hover:bg-slate-800">
+        <div class="flex flex-wrap items-center justify-end gap-3 border-t border-white/5 pt-4">
+            <button type="submit" class="btn-primary">
                 Guardar cambios
             </button>
         </div>

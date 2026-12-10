@@ -47,19 +47,27 @@ test('el escenario demo incluye notificaciones de la fase de analisis', function
     $this->seed(DemoDataSeeder::class);
 
     $professor = User::where('email', 'profesor@test.com')->firstOrFail();
+    $otherProfessor = User::where('email', 'ricardo.salas@test.com')->firstOrFail();
     $juan = User::where('email', 'juan.perez@test.com')->firstOrFail();
 
     $professorTypes = $professor->notifications()->get()->map(fn ($n) => $n->data['type'] ?? null);
+    $otherProfessorTypes = $otherProfessor->notifications()->get()->map(fn ($n) => $n->data['type'] ?? null);
     $juanTypes = $juan->notifications()->get()->map(fn ($n) => $n->data['type'] ?? null);
 
     expect($professorTypes)->toContain('project_requirement_submitted')
         ->and($professorTypes)->toContain('project_idea_submitted')
+        ->and($otherProfessorTypes)->toContain('project_requirement_submitted')
+        ->and($otherProfessorTypes)->toContain('project_idea_submitted')
         ->and($juanTypes)->toContain('project_question_answered');
 
     $this->actingAs($professor)->get('/notificaciones')
         ->assertOk()
         ->assertSee('Nueva idea para revisar')
         ->assertSee('Requerimientos para aprobar');
+
+    $this->actingAs($otherProfessor)->get('/notificaciones')
+        ->assertOk()
+        ->assertSee('Nueva idea para revisar');
 
     $this->actingAs($juan)->get('/notificaciones')
         ->assertOk()

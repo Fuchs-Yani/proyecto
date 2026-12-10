@@ -12,9 +12,13 @@ class StudentController extends Controller
     {
         abort_unless(auth()->user()->hasAnyRole(['profesor', 'admin']), 403);
 
+        $requestedYear = (string) $request->query('year', '');
+        $yearFilter = in_array($requestedYear, ['2', '3'], true) ? (int) $requestedYear : null;
+
         $students = User::role('student')
             ->withCount('assignments')
             ->search($request->query('search'))
+            ->when($yearFilter !== null, fn ($query) => $query->where('career_year', $yearFilter))
             ->orderBy('name')
             ->paginate(20)
             ->withQueryString();

@@ -9,20 +9,34 @@
             ? (int) $activeApplicationIdeaId
             : null;
     }
+
+    $statusLabels = ['available' => 'Disponible', 'in_development' => 'En desarrollo', 'completed' => 'Terminado', 'cancelled' => 'Cancelado'];
+    $statusBadges = ['available' => 'badge-accent', 'in_development' => 'badge-aqua', 'completed' => 'badge', 'cancelled' => 'badge-coral'];
 @endphp
 
 <x-flash-toast />
 
 @if ($errors->any())
-    <div class="rounded-lg border border-red-300 bg-white p-3 text-sm text-red-700">{{ $errors->first() }}</div>
+    <div class="rounded-xl border border-coral/30 bg-coral/10 p-3 text-sm text-coral">{{ $errors->first() }}</div>
 @endif
 
 @forelse($ideas as $idea)
-    <div class="bg-white border border-slate-200 rounded-lg p-4 space-y-3">
-        <div class="flex flex-wrap justify-between items-center gap-3">
-            <div>
-                <a href="{{ route('ideas.show', $idea) }}" class="font-bold text-slate-900">{{ $idea->title }}</a>
-                <p class="text-sm text-slate-500">{{ $idea->organizer->name ?? '' }} · {{ ['available' => 'Disponible', 'in_development' => 'En desarrollo', 'completed' => 'Terminado', 'cancelled' => 'Cancelado'][$idea->status] ?? $idea->status }} · 📎 {{ $idea->attachments->count() }}@if ($idea->max_students !== null) · 👥 {{ $idea->activeAssignmentsCount() }}/{{ $idea->max_students }} postulantes @elseif ($idea->isPendingReview()) · ⏳ Pendiente de revisión @endif</p>
+    <div class="panel space-y-3 p-4">
+        <div class="flex flex-wrap items-center justify-between gap-3">
+            <div class="min-w-0">
+                <div class="flex flex-wrap items-center gap-2">
+                    <a href="{{ route('ideas.show', $idea) }}" class="font-bold text-white hover:text-accent">{{ $idea->title }}</a>
+                    <span class="badge {{ $statusBadges[$idea->status] ?? '' }}">{{ $statusLabels[$idea->status] ?? $idea->status }}</span>
+                </div>
+                <p class="mt-1 text-sm text-neutral-500">
+                    {{ $idea->organizer->name ?? '' }}
+                    <span class="text-neutral-700">·</span> 📎 {{ $idea->attachments->count() }}
+                    @if ($idea->max_students !== null)
+                        <span class="text-neutral-700">·</span> 👥 {{ $idea->activeAssignmentsCount() }}/{{ $idea->max_students }} postulantes
+                    @elseif ($idea->isPendingReview())
+                        <span class="text-neutral-700">·</span> ⏳ Pendiente de revisión
+                    @endif
+                </p>
                 @if ($idea->requirement)
                     @php
                         $requirementStatusLabel = match ($idea->requirement->status) {
@@ -32,7 +46,7 @@
                             default => 'sin redactar',
                         };
                     @endphp
-                    <p class="mt-1 text-xs text-slate-500">
+                    <p class="mt-1 text-xs text-neutral-500">
                         📝 Requerimientos: {{ $requirementStatusLabel }}
                         @if ($idea->requirementsApproved())
                             · ✓ beneficiario y profesor
@@ -44,40 +58,39 @@
                     </p>
                 @endif
                 @if (auth()->check() && auth()->id() === $idea->organizer_id && $idea->unansweredQuestionsCount() > 0)
-                    <p class="mt-1 text-xs font-semibold text-amber-700">
+                    <p class="mt-1 text-xs font-semibold text-amber-300">
                         💬 {{ $idea->unansweredQuestionsCount() }} {{ $idea->unansweredQuestionsCount() === 1 ? 'consulta sin responder' : 'consultas sin responder' }}
                     </p>
                 @endif
                 @if ($idea->tags->isNotEmpty())
                     <div class="mt-2 flex flex-wrap gap-1.5">
                         @foreach ($idea->tags as $tag)
-                            <a href="{{ route('ideas.index', ['tag' => $tag->id]) }}" class="px-2 py-0.5 bg-slate-100 border border-slate-200 rounded-full text-xs text-slate-600 hover:bg-slate-200">#{{ $tag->name }}</a>
+                            <a href="{{ route('ideas.index', ['tag' => $tag->id]) }}" class="badge hover:border-accent/40 hover:text-accent">#{{ $tag->name }}</a>
                         @endforeach
                     </div>
                 @endif
             </div>
-            <div class="flex gap-2 items-center">
-                <a href="{{ route('ideas.show', $idea) }}" class="px-3 py-1.5 border border-slate-300 rounded-md text-sm">Ver</a>
+            <div class="flex flex-wrap items-center gap-2">
+                <a href="{{ route('ideas.show', $idea) }}" class="btn-ghost px-3 py-1.5">Ver</a>
 
                 @hasanyrole('profesor|admin')
                     @can('analyze', $idea)
                         <details class="relative">
-                            <summary class="cursor-pointer list-none px-3 py-1.5 border border-slate-300 rounded-md text-sm">
+                            <summary class="btn-ghost cursor-pointer list-none px-3 py-1.5">
                                 {{ $idea->max_students === null ? 'Analizar' : 'Cambiar cupo' }}
                             </summary>
-                            <div class="absolute right-0 z-20 mt-1 w-64 rounded-md border border-slate-200 bg-white p-3 shadow-lg">
+                            <div class="absolute right-0 z-20 mt-1 w-64 rounded-xl border border-white/10 bg-ink-800 p-3 shadow-xl shadow-black/50">
                                 <form method="POST" action="{{ route('ideas.quota.update', $idea) }}" class="space-y-2">
                                     @csrf
                                     @method('PATCH')
-                                    <label for="max_students_{{ $idea->id }}" class="block text-xs font-semibold text-slate-600">
+                                    <label for="max_students_{{ $idea->id }}" class="block text-[11px] font-semibold uppercase tracking-wide text-neutral-400">
                                         Cantidad de alumnos ({{ \App\Models\ProjectIdea::MIN_STUDENTS }} a {{ \App\Models\ProjectIdea::MAX_STUDENTS }})
                                     </label>
                                     <input id="max_students_{{ $idea->id }}" type="number" name="max_students"
                                         min="{{ \App\Models\ProjectIdea::MIN_STUDENTS }}" max="{{ \App\Models\ProjectIdea::MAX_STUDENTS }}"
-                                        value="{{ $idea->max_students }}" required
-                                        class="w-full rounded-md border border-slate-300 p-2 text-sm">
-                                    <p class="text-xs text-slate-500">Postulantes actuales: {{ $idea->activeAssignmentsCount() }}</p>
-                                    <button class="w-full rounded-md bg-slate-900 px-3 py-1.5 text-sm text-white">Guardar cupo</button>
+                                        value="{{ $idea->max_students }}" required class="field">
+                                    <p class="text-xs text-neutral-500">Postulantes actuales: {{ $idea->activeAssignmentsCount() }}</p>
+                                    <button class="btn-primary w-full px-3 py-1.5 text-xs">Guardar cupo</button>
                                 </form>
                             </div>
                         </details>
@@ -92,18 +105,18 @@
 
                 @role('student')
                     @if ($activeApplicationIdeaId === $idea->id)
-                        <span class="px-2 py-1 bg-emerald-50 border border-emerald-200 text-emerald-700 text-xs rounded">Ya postulado</span>
+                        <span class="badge badge-accent">Ya postulado</span>
                     @elseif (! $activeApplicationIdeaId && $idea->isOpenForApplications() && $idea->hasAvailableSlots())
                         @can('create', App\Models\Assignment::class)
-                            <form method="POST" action="{{ route('assignments.store', $idea) }}">@csrf<button class="px-3 py-1.5 bg-slate-900 text-white rounded-md text-sm">Postularme</button></form>
+                            <form method="POST" action="{{ route('assignments.store', $idea) }}">@csrf<button class="btn-primary px-3 py-1.5">Postularme</button></form>
                         @endcan
                     @endif
                 @endrole
                 @role('beneficiario')
-                    @if($idea->organizer_id === auth()->id())<span class="px-2 py-1 bg-slate-100 border text-xs rounded">Mi idea</span>@endif
+                    @if($idea->organizer_id === auth()->id())<span class="badge">Mi idea</span>@endif
                 @endrole
                 @role('admin')
-                    <a href="/admin/project-ideas/{{ $idea->id }}/edit" class="px-3 py-1.5 border border-slate-300 rounded-md text-sm">Admin</a>
+                    <a href="/admin/project-ideas/{{ $idea->id }}/edit" class="btn-ghost px-3 py-1.5">Admin</a>
                 @endrole
             </div>
         </div>
@@ -116,7 +129,7 @@
         @endif
     </div>
 @empty
-    <div class="bg-white border rounded-lg p-6 text-center text-sm text-slate-500">{{ $emptyMessage ?? 'No hay ideas disponibles.' }}</div>
+    <div class="panel p-8 text-center text-sm text-neutral-500">{{ $emptyMessage ?? 'No hay ideas disponibles.' }}</div>
 @endforelse
 
-{{ $ideas->links() }}
+<div class="pt-1">{{ $ideas->links() }}</div>

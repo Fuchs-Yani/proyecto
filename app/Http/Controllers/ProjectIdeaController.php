@@ -90,7 +90,7 @@ class ProjectIdeaController extends Controller
             throw $exception;
         }
 
-        User::whereHas('roles', fn ($query) => $query->where('name', 'profesor'))
+        User::professors()
             ->get()
             ->each(fn (User $professor) => $professor->notify(new ProjectIdeaSubmitted($idea)));
 
@@ -294,6 +294,24 @@ class ProjectIdeaController extends Controller
     public function index(Request $request)
     {
         $user = auth()->user();
+        $isStaff = $user?->hasAnyRole(['profesor', 'admin']) ?? false;
+
+        $statusOptions = [
+            'available' => 'Disponible',
+            'in_development' => 'En desarrollo',
+            'completed' => 'Terminado',
+            'cancelled' => 'Cancelado',
+        ];
+
+        $requestedStatus = (string) $request->query('status', '');
+        $statusFilter = $isStaff && array_key_exists($requestedStatus, $statusOptions)
+            ? $requestedStatus
+            : null;
+
+        $requestedYear = (string) $request->query('year', '');
+        $yearFilter = $isStaff && ctype_digit($requestedYear)
+            ? (int) $requestedYear
+            : null;
 
         $ideas = ProjectIdea::query()
             ->with(['organizer', 'attachments', 'tags', 'requirement'])
@@ -303,14 +321,17 @@ class ProjectIdeaController extends Controller
                 'assignments as pending_assignments_count' => fn ($query) => $query->where('status', Assignment::STATUS_APPLIED),
             ])
             ->when(
-                $user?->hasAnyRole(['profesor', 'admin']),
-                fn ($query) => $query->whereIn('status', ['available', 'in_development', 'completed']),
+                $isStaff,
+                fn ($query) => $statusFilter !== null
+                    ? $query->where('status', $statusFilter)
+                    : $query->whereIn('status', ['available', 'in_development', 'completed']),
                 fn ($query) => $query->when(
                     $user?->can('ViewAny:ProjectIdea'),
                     fn ($query) => $query->where('status', 'available'),
                     fn ($query) => $query->where('status', 'completed'),
                 ),
             )
+            ->when($yearFilter !== null, fn ($query) => $query->whereYear('created_at', $yearFilter))
             ->when($request->filled('tag'), fn ($query) => $query->whereHas('tags', fn ($tag) => $tag->whereKey($request->query('tag'))))
             ->search($request->query('search'))
             ->latest()
@@ -319,7 +340,17 @@ class ProjectIdeaController extends Controller
 
         $tags = Tag::orderBy('name')->get();
 
-        return view('ideas.index', compact('ideas', 'tags'));
+        $years = $isStaff
+            ? ProjectIdea::query()
+                ->selectRaw('YEAR(created_at) as year')
+                ->distinct()
+                ->orderByDesc('year')
+                ->pluck('year')
+                ->filter()
+                ->values()
+            : collect();
+
+        return view('ideas.index', compact('ideas', 'tags', 'years'));
     }
 
     // GET /ideas/{projectIdea} - invitados solo pueden ver proyectos terminados

@@ -86,6 +86,53 @@ test('el buscador de alumnos muestra un mensaje sin resultados', function () {
         ->assertSee('No se encontraron alumnos con ese criterio.');
 });
 
+test('el panel de alumnos muestra el filtro por año de carrera', function () {
+    $this->actingAs($this->profesor)
+        ->get('/alumnos')
+        ->assertOk()
+        ->assertSee('name="year"', false)
+        ->assertSee('Todos los años')
+        ->assertSee('2° año')
+        ->assertSee('3° año')
+        ->assertSee('onchange="this.form.submit()"', false);
+});
+
+test('el profesor filtra alumnos por año de carrera', function () {
+    $segundo = User::factory()->create(['name' => 'Ana Segundo', 'career_year' => 2]);
+    $segundo->assignRole('student');
+    $tercero = User::factory()->create(['name' => 'Beto Tercero', 'career_year' => 3]);
+    $tercero->assignRole('student');
+
+    $this->actingAs($this->profesor)
+        ->get('/alumnos?year=2')
+        ->assertOk()
+        ->assertSee('Ana Segundo')
+        ->assertDontSee('Beto Tercero')
+        ->assertSee('Año: 2° año');
+
+    $this->actingAs($this->profesor)
+        ->get('/alumnos?year=3')
+        ->assertOk()
+        ->assertSee('Beto Tercero')
+        ->assertDontSee('Ana Segundo')
+        ->assertSee('Año: 3° año');
+});
+
+test('el filtro de año se combina con el buscador de alumnos', function () {
+    $segundo = User::factory()->create(['name' => 'Camila Rojas', 'career_year' => 2]);
+    $segundo->assignRole('student');
+    $tercero = User::factory()->create(['name' => 'Camila Herrera', 'career_year' => 3]);
+    $tercero->assignRole('student');
+
+    $this->actingAs($this->profesor)
+        ->get('/alumnos?search=Camila&year=3')
+        ->assertOk()
+        ->assertSee('Camila Herrera')
+        ->assertDontSee('Camila Rojas')
+        ->assertSee('Resultados para «Camila»')
+        ->assertSee('Año: 3° año');
+});
+
 test('el profesor busca postulaciones por nombre del alumno', function () {
     $camila = User::factory()->create(['name' => 'Camila Rojas']);
     $camila->assignRole('student');
@@ -150,5 +197,63 @@ test('el profesor ve el buscador en proyectos', function () {
         ->get('/ideas')
         ->assertOk()
         ->assertSee('name="search"', false)
-        ->assertSee('Buscar por nombre, beneficiario o etiqueta…');
+        ->assertSee('Buscar por nombre, beneficiario o etiqueta…')
+        ->assertSee('name="status"', false)
+        ->assertSee('name="year"', false)
+        ->assertSee('Todos los estados')
+        ->assertSee('Todos los años');
+});
+
+test('el profesor filtra proyectos por estado', function () {
+    ProjectIdea::factory()->create(['title' => 'Proyecto disponible', 'status' => 'available']);
+    ProjectIdea::factory()->create(['title' => 'Proyecto terminado', 'status' => 'completed']);
+
+    $this->actingAs($this->profesor)
+        ->get('/ideas?status=completed')
+        ->assertOk()
+        ->assertSee('Proyecto terminado')
+        ->assertDontSee('Proyecto disponible')
+        ->assertSee('Estado: Terminado');
+});
+
+test('el profesor puede filtrar proyectos cancelados', function () {
+    ProjectIdea::factory()->create(['title' => 'Proyecto cancelado', 'status' => 'cancelled']);
+    ProjectIdea::factory()->create(['title' => 'Proyecto activo', 'status' => 'available']);
+
+    $this->actingAs($this->profesor)
+        ->get('/ideas?status=cancelled')
+        ->assertOk()
+        ->assertSee('Proyecto cancelado')
+        ->assertDontSee('Proyecto activo');
+
+    $this->actingAs($this->profesor)
+        ->get('/ideas')
+        ->assertOk()
+        ->assertDontSee('Proyecto cancelado');
+});
+
+test('el profesor filtra proyectos por año', function () {
+    $old = ProjectIdea::factory()->create(['title' => 'Proyecto del año pasado']);
+    $old->forceFill(['created_at' => '2024-05-01 10:00:00'])->save();
+
+    $current = ProjectIdea::factory()->create(['title' => 'Proyecto de este año']);
+    $current->forceFill(['created_at' => '2026-03-01 10:00:00'])->save();
+
+    $this->actingAs($this->profesor)
+        ->get('/ideas?year=2024')
+        ->assertOk()
+        ->assertSee('Proyecto del año pasado')
+        ->assertDontSee('Proyecto de este año')
+        ->assertSee('Año: 2024');
+});
+
+test('los alumnos no ven los filtros de estado ni de año', function () {
+    $student = User::factory()->create();
+    $student->assignRole('student');
+
+    $this->actingAs($student)
+        ->get('/ideas')
+        ->assertOk()
+        ->assertDontSee('name="status"', false)
+        ->assertDontSee('name="year"', false);
 });

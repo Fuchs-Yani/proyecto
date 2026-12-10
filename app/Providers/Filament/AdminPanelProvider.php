@@ -29,9 +29,12 @@ class AdminPanelProvider extends PanelProvider
             ->id('admin')
             ->path('admin')
             ->brandName('IDEATÓN')
+            ->darkMode(true, true)
+            ->font('Figtree', 'https://fonts.bunny.net/css?family=figtree:400,500,600,700')
             ->login()
             ->colors([
-                'primary' => Color::Amber,
+                'primary' => Color::hex('#ffd93d'),
+                'gray' => Color::Zinc,
             ])
             ->discoverResources(in: app_path('Filament/Resources'), for: 'App\Filament\Resources')
             ->discoverPages(in: app_path('Filament/Pages'), for: 'App\Filament\Pages')

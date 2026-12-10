@@ -85,6 +85,17 @@ class User extends Authenticatable implements FilamentUser // 2. Implementar Fil
     }
 
     /**
+     * Filtra usuarios con rol de docente.
+     */
+    public function scopeProfessors(Builder $query): Builder
+    {
+        return $query->whereHas(
+            'roles',
+            fn (Builder $query): Builder => $query->where('name', 'profesor'),
+        );
+    }
+
+    /**
      * Antes de borrar al usuario, elimina sus ideas mediante Eloquent para que
      * también se borren definitivamente los archivos de sus adjuntos. Si no,
      * la FK en cascada borra las filas pero deja los archivos huérfanos.

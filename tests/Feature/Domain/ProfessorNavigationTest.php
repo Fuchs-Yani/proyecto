@@ -36,7 +36,7 @@ test('el profesor ve la barra lateral con sus secciones y sin la barra superior'
         ->assertSee('Postulaciones')
         ->assertSee('Proyectos')
         ->assertDontSee('<header', false)
-        ->assertDontSee('<span class="text-xs bg-slate-100 border border-slate-200 rounded px-2 py-1">Profesor</span>', false);
+        ->assertDontSee('<span class="badge badge-accent">Profesor</span>', false);
 });
 
 test('el dashboard del profesor muestra el resumen general', function () {
@@ -82,5 +82,5 @@ test('el alumno sigue usando la navegacion superior', function () {
     $this->actingAs($student)->get('/dashboard')
         ->assertOk()
         ->assertDontSee('Vista Profesor')
-        ->assertSee('<span class="text-xs bg-slate-100 border border-slate-200 rounded px-2 py-1">Estudiante</span>', false);
+        ->assertSee('<span class="badge badge-accent">Estudiante</span>', false);
 });

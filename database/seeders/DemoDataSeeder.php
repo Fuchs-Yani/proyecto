@@ -25,7 +25,7 @@ use Illuminate\Support\Facades\Storage;
 /**
  * Carga un escenario completo para mostrar todas las funcionalidades del
  * sistema: proyectos en cada estado, postulaciones en cada estado y avances
- * aprobados, pendientes y rechazados en las cinco etapas.
+ * aprobados, pendientes y rechazados en las cuatro etapas.
  *
  * Se puede ejecutar las veces que haga falta: vuelve a dejar el escenario
  * demo en el mismo estado sin duplicar registros.
@@ -608,7 +608,7 @@ class DemoDataSeeder extends Seeder
         $lucasMedicacion = $this->assignments['medicacion_lucas'];
         $lucasFacturacion = $this->assignments['facturacion_lucas'];
 
-        // Biblioteca: 3 etapas aprobadas, una pendiente y un avance rechazado.
+        // Biblioteca: 2 etapas aprobadas, una pendiente y un avance rechazado.
         $this->updates['biblioteca_analisis_sofia'] = $this->update(
             $sofia,
             ProjectUpdate::STAGE_ANALYSIS,
@@ -618,7 +618,7 @@ class DemoDataSeeder extends Seeder
         );
         $this->updates['biblioteca_diseno_sofia'] = $this->update(
             $sofia,
-            ProjectUpdate::STAGE_DESIGN,
+            ProjectUpdate::STAGE_DEVELOPMENT,
             ProjectUpdate::STATUS_APPROVED,
             'Entregamos los wireframes de catálogo, préstamos y devoluciones, la paleta institucional y el flujo de navegación para bibliotecarios y docentes.',
             now()->subDays(15),
@@ -648,7 +648,7 @@ class DemoDataSeeder extends Seeder
         );
         $this->updates['biblioteca_diseno_mateo'] = $this->update(
             $mateo,
-            ProjectUpdate::STAGE_DESIGN,
+            ProjectUpdate::STAGE_DEVELOPMENT,
             ProjectUpdate::STATUS_REJECTED,
             'Primera propuesta del panel de reportes. Faltan los filtros por curso y el detalle de atrasos.',
             now()->subDays(14),
@@ -673,7 +673,7 @@ class DemoDataSeeder extends Seeder
         );
         $this->updates['prestamero_diseno'] = $this->update(
             $valentina,
-            ProjectUpdate::STAGE_DESIGN,
+            ProjectUpdate::STAGE_DEVELOPMENT,
             ProjectUpdate::STATUS_PENDING,
             'Prototipo de las pantallas de alta de préstamo, calendario de cuotas y registro de pagos.',
             now()->subDays(3),
@@ -686,7 +686,7 @@ class DemoDataSeeder extends Seeder
             now()->subDays(9),
         );
 
-        // Medicación: proyecto terminado con las cinco etapas aprobadas.
+        // Medicación: proyecto terminado con las cuatro etapas aprobadas.
         $this->updates['medicacion_analisis'] = $this->update(
             $lucasMedicacion,
             ProjectUpdate::STAGE_ANALYSIS,
@@ -696,7 +696,7 @@ class DemoDataSeeder extends Seeder
         );
         $this->updates['medicacion_diseno'] = $this->update(
             $lucasMedicacion,
-            ProjectUpdate::STAGE_DESIGN,
+            ProjectUpdate::STAGE_DEVELOPMENT,
             ProjectUpdate::STATUS_APPROVED,
             'Diseñamos las pantallas con texto grande, alto contraste y botones amplios para registrar una toma en dos toques.',
             now()->subDays(65),
@@ -734,7 +734,7 @@ class DemoDataSeeder extends Seeder
         );
         $this->updates['facturacion_diseno'] = $this->update(
             $lucasFacturacion,
-            ProjectUpdate::STAGE_DESIGN,
+            ProjectUpdate::STAGE_DEVELOPMENT,
             ProjectUpdate::STATUS_APPROVED,
             'Diseñamos el alta de facturas, la lista de pagos y el tablero mensual del estudio.',
             now()->subDays(48),
@@ -802,10 +802,12 @@ class DemoDataSeeder extends Seeder
 
     private function seedNotifications(): void
     {
+        $professors = User::professors()->get();
+
         $users = array_merge(
             array_values($this->students),
             array_values($this->beneficiaries),
-            [$this->professor],
+            $professors->all(),
         );
 
         foreach ($users as $user) {
@@ -851,15 +853,17 @@ class DemoDataSeeder extends Seeder
             );
         }
 
-        // El profesor tiene pendiente revisar la idea de turnos y aprobar los
-        // requerimientos de Animalitos.
-        $this->professor->notify(
-            new ProjectIdeaSubmitted($this->projects['turnos']),
-        );
+        // Todos los docentes tienen pendiente revisar la idea de turnos y
+        // aprobar los requerimientos de Animalitos.
+        $professors->each(function (User $professor): void {
+            $professor->notify(
+                new ProjectIdeaSubmitted($this->projects['turnos']),
+            );
 
-        $this->professor->notify(
-            new ProjectRequirementSubmitted($this->projects['animalitos']),
-        );
+            $professor->notify(
+                new ProjectRequirementSubmitted($this->projects['animalitos']),
+            );
+        });
 
         // Notificaciones de la fase de análisis: respuestas del beneficiario y
         // listas de requerimientos que ya quedaron aprobadas.

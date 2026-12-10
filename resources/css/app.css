@@ -7,11 +7,25 @@
 
 @theme {
     --font-sans: 'Figtree', ui-sans-serif, system-ui, sans-serif, 'Apple Color Emoji', 'Segoe UI Emoji', 'Segoe UI Symbol', 'Noto Color Emoji';
+
+    --color-ink-950: #101114;
+    --color-ink-900: #14161a;
+    --color-ink-850: #181a1f;
+    --color-ink-800: #1c1f24;
+    --color-ink-700: #23272e;
+    --color-ink-600: #2c313a;
+
+    --color-accent: #ffd93d;
+    --color-accent-strong: #ffca1a;
+    --color-aqua: #35e6ff;
+    --color-violet: #8b5cf6;
+    --color-coral: #ff6b57;
 }
 
 /*
- * Tailwind 4 usa currentColor como color de borde por defecto. Mantenemos el
- * gris claro de la versión 3 para no cambiar el aspecto de la interfaz.
+ * IDEATÓN · tema oscuro
+ * Inspirado en paneles financieros: superficies casi negras, tarjetas
+ * redondeadas, acentos neón y tipografía compacta.
  */
 @layer base {
     *,
@@ -19,10 +33,312 @@
     ::before,
     ::backdrop,
     ::file-selector-button {
-        border-color: var(--color-gray-200, currentColor);
+        border-color: rgba(255, 255, 255, 0.08);
+    }
+
+    html {
+        color-scheme: dark;
+    }
+
+    body {
+        background-color: var(--color-ink-950);
+        color: #e5e7eb;
+        -webkit-font-smoothing: antialiased;
+    }
+
+    ::selection {
+        background-color: rgba(255, 217, 61, 0.3);
+        color: #ffffff;
+    }
+
+    * {
+        scrollbar-color: #3a3f48 transparent;
+        scrollbar-width: thin;
     }
 
     [x-cloak] {
         display: none !important;
     }
+}
+
+@layer components {
+    .panel {
+        border-radius: 1rem;
+        border: 1px solid rgba(255, 255, 255, 0.06);
+        background-color: var(--color-ink-850);
+        box-shadow: inset 0 1px 0 rgba(255, 255, 255, 0.03);
+    }
+
+    .panel-muted {
+        border-radius: 0.75rem;
+        border: 1px solid rgba(255, 255, 255, 0.06);
+        background-color: rgba(255, 255, 255, 0.03);
+    }
+
+    .field {
+        display: block;
+        width: 100%;
+        border-radius: 0.75rem;
+        border: 1px solid rgba(255, 255, 255, 0.1);
+        background-color: #121418;
+        padding: 0.65rem 0.9rem;
+        font-size: 0.875rem;
+        line-height: 1.5;
+        color: #f3f4f6;
+        box-shadow: none;
+    }
+
+    .field::placeholder {
+        color: #6b7280;
+    }
+
+    .field:focus {
+        border-color: rgba(255, 217, 61, 0.55);
+        outline: none;
+        box-shadow: 0 0 0 3px rgba(255, 217, 61, 0.14);
+    }
+
+    select.field {
+        padding-right: 2.25rem;
+    }
+
+    .field option {
+        background-color: #16181c;
+        color: #f3f4f6;
+    }
+
+    .btn-primary {
+        display: inline-flex;
+        align-items: center;
+        justify-content: center;
+        gap: 0.5rem;
+        border-radius: 0.75rem;
+        border: 1px solid transparent;
+        background-color: var(--color-accent);
+        padding: 0.65rem 1.1rem;
+        font-size: 0.875rem;
+        font-weight: 700;
+        color: #101114;
+        transition: background-color 150ms ease, transform 150ms ease;
+    }
+
+    .btn-primary:hover {
+        background-color: #ffe066;
+    }
+
+    .btn-primary:focus-visible {
+        outline: none;
+        box-shadow: 0 0 0 3px rgba(255, 217, 61, 0.35);
+    }
+
+    .btn-ghost {
+        display: inline-flex;
+        align-items: center;
+        justify-content: center;
+        gap: 0.5rem;
+        border-radius: 0.75rem;
+        border: 1px solid rgba(255, 255, 255, 0.12);
+        background-color: transparent;
+        padding: 0.6rem 1.05rem;
+        font-size: 0.875rem;
+        font-weight: 600;
+        color: #d4d4d8;
+        transition: background-color 150ms ease, border-color 150ms ease, color 150ms ease;
+    }
+
+    .btn-ghost:hover {
+        border-color: rgba(255, 255, 255, 0.25);
+        background-color: rgba(255, 255, 255, 0.05);
+        color: #ffffff;
+    }
+
+    .btn-ghost:focus-visible {
+        outline: none;
+        box-shadow: 0 0 0 3px rgba(255, 255, 255, 0.15);
+    }
+
+    .btn-danger {
+        display: inline-flex;
+        align-items: center;
+        justify-content: center;
+        gap: 0.5rem;
+        border-radius: 0.75rem;
+        border: 1px solid rgba(255, 107, 87, 0.35);
+        background-color: rgba(255, 107, 87, 0.08);
+        padding: 0.6rem 1.05rem;
+        font-size: 0.875rem;
+        font-weight: 600;
+        color: #ff9c8d;
+        transition: background-color 150ms ease, border-color 150ms ease;
+    }
+
+    .btn-danger:hover {
+        border-color: rgba(255, 107, 87, 0.6);
+        background-color: rgba(255, 107, 87, 0.16);
+    }
+
+    .badge {
+        display: inline-flex;
+        align-items: center;
+        gap: 0.35rem;
+        border-radius: 9999px;
+        border: 1px solid rgba(255, 255, 255, 0.1);
+        background-color: rgba(255, 255, 255, 0.04);
+        padding: 0.2rem 0.65rem;
+        font-size: 0.7rem;
+        font-weight: 600;
+        letter-spacing: 0.02em;
+        color: #d4d4d8;
+        white-space: nowrap;
+    }
+
+    .badge-accent {
+        border-color: rgba(255, 217, 61, 0.28);
+        background-color: rgba(255, 217, 61, 0.1);
+        color: #ffe680;
+    }
+
+    .badge-aqua {
+        border-color: rgba(53, 230, 255, 0.25);
+        background-color: rgba(53, 230, 255, 0.1);
+        color: #8df3ff;
+    }
+
+    .badge-amber {
+        border-color: rgba(251, 191, 36, 0.25);
+        background-color: rgba(251, 191, 36, 0.1);
+        color: #fcd34d;
+    }
+
+    .badge-coral {
+        border-color: rgba(255, 107, 87, 0.3);
+        background-color: rgba(255, 107, 87, 0.1);
+        color: #ff9c8d;
+    }
+
+    .eyebrow {
+        font-size: 0.68rem;
+        font-weight: 700;
+        letter-spacing: 0.16em;
+        text-transform: uppercase;
+        color: #71717a;
+    }
+
+    .table-dark {
+        width: 100%;
+        border-collapse: collapse;
+        font-size: 0.875rem;
+    }
+
+    .table-dark thead {
+        background-color: rgba(255, 255, 255, 0.02);
+    }
+
+    .table-dark thead th {
+        padding: 0.7rem 1rem;
+        text-align: left;
+        font-size: 0.68rem;
+        font-weight: 700;
+        letter-spacing: 0.12em;
+        text-transform: uppercase;
+        color: #71717a;
+        white-space: nowrap;
+    }
+
+    .table-dark tbody tr {
+        border-top: 1px solid rgba(255, 255, 255, 0.05);
+    }
+
+    .table-dark tbody tr:hover {
+        background-color: rgba(255, 255, 255, 0.025);
+    }
+
+    .table-dark tbody td {
+        padding: 0.8rem 1rem;
+        color: #a1a1aa;
+        vertical-align: top;
+    }
+
+    .table-dark tbody td:first-child {
+        color: #e4e4e7;
+    }
+
+    .heading {
+        font-size: 1.35rem;
+        font-weight: 700;
+        letter-spacing: -0.02em;
+        color: #ffffff;
+    }
+
+    .subheading {
+        margin-top: 0.15rem;
+        font-size: 0.875rem;
+        color: #8b8f98;
+    }
+
+    .divider {
+        border-top: 1px solid rgba(255, 255, 255, 0.06);
+    }
+
+    .nav-pill-active {
+        background-color: rgba(255, 255, 255, 0.08);
+        color: #ffffff;
+    }
+
+    .glow-accent {
+        box-shadow: 0 0 24px -6px rgba(255, 217, 61, 0.45);
+    }
+
+    .surface-grid {
+        background-image:
+            radial-gradient(circle at 15% 10%, rgba(255, 217, 61, 0.08), transparent 42%),
+            radial-gradient(circle at 85% 0%, rgba(53, 230, 255, 0.07), transparent 45%),
+            radial-gradient(circle at 60% 100%, rgba(139, 92, 246, 0.08), transparent 50%);
+    }
+}
+
+/* Paginación de Laravel en tema oscuro */
+nav[role='navigation'] {
+    display: flex;
+    flex-wrap: wrap;
+    align-items: center;
+    justify-content: space-between;
+    gap: 1rem;
+    font-size: 0.8rem;
+    color: #8b8f98;
+}
+
+nav[role='navigation'] a,
+nav[role='navigation'] span[aria-current='page'] > span,
+nav[role='navigation'] span[aria-disabled='true'] > span {
+    display: inline-flex;
+    min-width: 2rem;
+    align-items: center;
+    justify-content: center;
+    border-radius: 0.6rem;
+    border: 1px solid rgba(255, 255, 255, 0.08);
+    padding: 0.35rem 0.7rem;
+    color: #d4d4d8;
+    transition: background-color 150ms ease, border-color 150ms ease;
+}
+
+nav[role='navigation'] a:hover {
+    border-color: rgba(255, 217, 61, 0.35);
+    background-color: rgba(255, 255, 255, 0.04);
+    color: #ffffff;
+}
+
+nav[role='navigation'] span[aria-current='page'] > span {
+    border-color: rgba(255, 217, 61, 0.5);
+    background-color: rgba(255, 217, 61, 0.12);
+    color: #ffe680;
+}
+
+nav[role='navigation'] span[aria-disabled='true'] > span {
+    opacity: 0.4;
+}
+
+nav[role='navigation'] svg {
+    width: 1rem;
+    height: 1rem;
 }

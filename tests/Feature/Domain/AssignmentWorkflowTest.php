@@ -576,3 +576,60 @@ test('el alumno no puede abandonar una postulacion completada', function () {
 
     expect($assignment->fresh()->status)->toBe('completed');
 });
+
+test('el beneficiario ve el email del alumno en las postulaciones recibidas', function () {
+    $beneficiary = User::factory()->create();
+    $beneficiary->assignRole('beneficiario');
+
+    $student = User::factory()->create([
+        'name' => 'Alumno Contacto',
+        'email' => 'alumno.contacto@test.com',
+    ]);
+    $student->assignRole('student');
+
+    $idea = ProjectIdea::factory()->create([
+        'organizer_id' => $beneficiary->id,
+        'max_students' => 2,
+    ]);
+
+    Assignment::factory()->create([
+        'project_idea_id' => $idea->id,
+        'student_id' => $student->id,
+    ]);
+
+    $this->actingAs($beneficiary)->get('/assignments')
+        ->assertOk()
+        ->assertSee('Alumno Contacto')
+        ->assertSee('alumno.contacto@test.com')
+        ->assertSee('mailto:alumno.contacto@test.com', false);
+});
+
+test('el alumno ve el contacto del beneficiario en sus postulaciones', function () {
+    $beneficiary = User::factory()->create([
+        'name' => 'Beneficiario Contacto',
+        'email' => 'beneficiario.contacto@test.com',
+        'institution_name' => 'Escuela Técnica 3',
+    ]);
+    $beneficiary->assignRole('beneficiario');
+
+    $student = User::factory()->create();
+    $student->assignRole('student');
+
+    $idea = ProjectIdea::factory()->create([
+        'organizer_id' => $beneficiary->id,
+        'max_students' => 2,
+    ]);
+
+    Assignment::factory()->create([
+        'project_idea_id' => $idea->id,
+        'student_id' => $student->id,
+    ]);
+
+    $this->actingAs($student)->get('/assignments')
+        ->assertOk()
+        ->assertSee('Contacto del beneficiario')
+        ->assertSee('Beneficiario Contacto')
+        ->assertSee('beneficiario.contacto@test.com')
+        ->assertSee('mailto:beneficiario.contacto@test.com', false)
+        ->assertSee('Escuela Técnica 3');
+});

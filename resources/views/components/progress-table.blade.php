@@ -14,9 +14,9 @@
     ];
 
     $statusClasses = [
-        \App\Models\ProjectUpdate::STATUS_APPROVED => 'border-emerald-200 bg-emerald-50 text-emerald-700',
-        \App\Models\ProjectUpdate::STATUS_REJECTED => 'border-red-200 bg-red-50 text-red-700',
-        \App\Models\ProjectUpdate::STATUS_PENDING => 'border-amber-200 bg-amber-50 text-amber-700',
+        \App\Models\ProjectUpdate::STATUS_APPROVED => 'badge-accent',
+        \App\Models\ProjectUpdate::STATUS_REJECTED => 'badge-coral',
+        \App\Models\ProjectUpdate::STATUS_PENDING => 'badge-amber',
     ];
 @endphp
 
@@ -24,42 +24,42 @@
     <div class="space-y-2">
         <div class="flex flex-wrap items-end justify-between gap-2">
             <div>
-                <h4 class="text-sm font-bold text-slate-900">{{ $title }}</h4>
+                <h4 class="text-sm font-bold text-white">{{ $title }}</h4>
                 @if ($subtitle)
-                    <p class="text-xs text-slate-500">{{ $subtitle }}</p>
+                    <p class="text-xs text-neutral-500">{{ $subtitle }}</p>
                 @endif
             </div>
-            <span class="text-xs text-slate-500">
+            <span class="text-xs text-neutral-500">
                 {{ $updates->count() }} {{ $updates->count() === 1 ? 'registro' : 'registros' }}
             </span>
         </div>
 
-        <div class="overflow-x-auto rounded-md border border-slate-200">
-            <table class="min-w-full text-sm">
-                <thead class="bg-slate-50">
-                    <tr class="text-left text-xs font-semibold uppercase tracking-wide text-slate-500">
-                        <th class="px-3 py-2">Fecha</th>
-                        <th class="px-3 py-2">Etapa</th>
-                        <th class="px-3 py-2">Avance</th>
-                        <th class="px-3 py-2">Estado</th>
+        <div class="overflow-x-auto rounded-xl border border-white/5">
+            <table class="table-dark">
+                <thead>
+                    <tr>
+                        <th>Fecha</th>
+                        <th>Etapa</th>
+                        <th>Avance</th>
+                        <th>Estado</th>
                     </tr>
                 </thead>
                 <tbody>
                     @foreach ($updates as $update)
-                        <tr class="border-t border-slate-100 align-top">
-                            <td class="whitespace-nowrap px-3 py-2 text-slate-600">
+                        <tr class="align-top">
+                            <td class="whitespace-nowrap">
                                 {{ $update->created_at?->format('d/m/Y') }}
                             </td>
-                            <td class="whitespace-nowrap px-3 py-2 font-medium text-slate-700">
+                            <td class="whitespace-nowrap font-medium text-neutral-200">
                                 {{ $update->stageLabel() }}
                             </td>
-                            <td class="px-3 py-2 text-slate-700">
-                                <a href="#avance-{{ $update->id }}" class="hover:underline">
+                            <td>
+                                <a href="#avance-{{ $update->id }}" class="text-neutral-300 hover:text-white hover:underline">
                                     {{ \Illuminate\Support\Str::limit($update->description, 100) }}
                                 </a>
                             </td>
-                            <td class="whitespace-nowrap px-3 py-2">
-                                <span class="inline-flex items-center rounded-full border px-2 py-0.5 text-xs font-semibold {{ $statusClasses[$update->status] ?? 'border-slate-200 bg-slate-50 text-slate-600' }}">
+                            <td class="whitespace-nowrap">
+                                <span class="badge {{ $statusClasses[$update->status] ?? '' }}">
                                     {{ $statusLabels[$update->status] ?? $update->status }}
                                 </span>
                             </td>

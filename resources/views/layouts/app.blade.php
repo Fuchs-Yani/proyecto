@@ -6,24 +6,27 @@
         <meta name="csrf-token" content="{{ csrf_token() }}">
         <title>IDEATÓN</title>
         <link rel="preconnect" href="https://fonts.bunny.net">
-        <link href="https://fonts.bunny.net/css?family=figtree:400,500,600&display=swap" rel="stylesheet" />
+        <link href="https://fonts.bunny.net/css?family=figtree:400,500,600,700&display=swap" rel="stylesheet" />
         @vite(['resources/css/app.css', 'resources/js/app.js'])
     </head>
-    <body class="font-sans antialiased bg-slate-100 text-slate-800">
+    <body class="min-h-screen bg-ink-950 font-sans text-neutral-200 antialiased">
         @if (auth()->check() && auth()->user()->hasRole('profesor'))
             <div x-data="{ open: false }" class="min-h-screen lg:flex">
                 @include('layouts.professor-sidebar')
 
                 <div class="flex min-w-0 flex-1 flex-col">
-                    <div class="flex h-14 items-center justify-between border-b border-slate-200 bg-white px-4 lg:hidden">
-                        <a href="/" class="font-bold text-slate-900">IDEATÓN</a>
-                        <button type="button" @click="open = true" class="rounded-md p-2 text-slate-600 hover:bg-slate-100" aria-label="Abrir menú">☰</button>
+                    <div class="sticky top-0 z-20 flex h-14 items-center justify-between border-b border-white/5 bg-ink-950/90 px-4 backdrop-blur lg:hidden">
+                        <a href="/" class="flex items-center gap-2 font-bold text-white">
+                            <span class="h-2 w-2 rounded-full bg-accent glow-accent"></span>
+                            IDEATÓN
+                        </a>
+                        <button type="button" @click="open = true" class="rounded-lg border border-white/10 p-2 text-neutral-300 transition hover:bg-white/5" aria-label="Abrir menú">☰</button>
                     </div>
 
                     @isset($header)
                         @unless (request()->routeIs('dashboard'))
-                            <header class="bg-white border-b border-slate-200">
-                                <div class="max-w-6xl mx-auto py-4 px-4">
+                            <header class="border-b border-white/5 bg-ink-900/40">
+                                <div class="mx-auto max-w-6xl px-4 py-5">
                                     {{ $header }}
                                 </div>
                             </header>
@@ -32,16 +35,18 @@
 
                     <main class="flex-1">{{ $slot }}</main>
 
-                    <footer class="bg-slate-900 text-slate-200 text-center text-sm py-3 mt-6">Instituto Sedes Sapientiae 2026</footer>
+                    <footer class="mt-10 border-t border-white/5 py-5 text-center text-xs text-neutral-600">
+                        Instituto Sedes Sapientiae 2026 · IDEATÓN
+                    </footer>
                 </div>
             </div>
         @else
-            <div class="min-h-screen flex flex-col">
+            <div class="surface-grid flex min-h-screen flex-col">
                 @include('layouts.navigation')
 
                 @isset($header)
-                    <header class="bg-white border-b border-slate-200">
-                        <div class="max-w-6xl mx-auto py-4 px-4">
+                    <header class="border-b border-white/5 bg-ink-900/40">
+                        <div class="mx-auto max-w-6xl px-4 py-5">
                             {{ $header }}
                         </div>
                     </header>
@@ -49,7 +54,9 @@
 
                 <main class="flex-1">{{ $slot }}</main>
 
-                <footer class="bg-slate-900 text-slate-200 text-center text-sm py-3 mt-6">Instituto Sedes Sapientiae 2026</footer>
+                <footer class="mt-10 border-t border-white/5 py-5 text-center text-xs text-neutral-600">
+                    Instituto Sedes Sapientiae 2026 · IDEATÓN
+                </footer>
             </div>
         @endif
 

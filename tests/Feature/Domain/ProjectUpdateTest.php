@@ -132,7 +132,7 @@ test('el avance queda pendiente y el beneficiario no lo ve hasta que se apruebe'
         ->assertDontSee($update->description)
         ->assertSee('Avances del proyecto')
         ->assertSee('Todavía no hay avances aprobados por el profesor.')
-        ->assertSee('Etapas aprobadas: 0 de 5');
+        ->assertSee('Etapas aprobadas: 0 de 4');
 });
 
 test('el profesor ve los avances agrupados por proyecto y puede aprobarlos', function () {
@@ -181,8 +181,8 @@ test('el beneficiario ve la descripcion y las imagenes aprobadas pero no el repo
         ->assertSee('Quedó funcionando el registro de préstamos.')
         ->assertSee('progress-images/', false)
         ->assertSee('Progreso del proyecto')
-        ->assertSee('Etapas aprobadas: 1 de 5')
-        ->assertSee('20%')
+        ->assertSee('Etapas aprobadas: 1 de 4')
+        ->assertSee('25%')
         ->assertDontSee('https://github.com/camila/biblioteca');
 });
 
@@ -201,8 +201,8 @@ test('el progreso del beneficiario no cuenta los avances rechazados', function (
 
     $this->actingAs($this->beneficiary)->get("/ideas/{$this->idea->id}")
         ->assertOk()
-        ->assertSee('Etapas aprobadas: 1 de 5')
-        ->assertSee('20%')
+        ->assertSee('Etapas aprobadas: 1 de 4')
+        ->assertSee('25%')
         ->assertSee('Avance aprobado.')
         ->assertDontSee('Avance rechazado que no debe verse.');
 });
@@ -251,8 +251,8 @@ test('el alumno ve el seguimiento de todas sus entregas con su estado en la idea
         ->assertSee('Rechazado')
         ->assertSee('https://github.com/camila/biblioteca')
         ->assertSee('Progreso de tus entregas')
-        ->assertSee('Etapas aprobadas: 1 de 5')
-        ->assertSee('20%');
+        ->assertSee('Etapas aprobadas: 1 de 4')
+        ->assertSee('25%');
 });
 
 test('el alumno ve el progreso dividido por etapas aprobadas y pendientes', function () {
@@ -265,24 +265,24 @@ test('el alumno ve el progreso dividido por etapas aprobadas y pendientes', func
     ]);
 
     createProjectUpdate($this->assignment, [
-        'description' => 'Diseño terminado.',
-        'stage' => ProjectUpdate::STAGE_DESIGN,
+        'description' => 'Desarrollo terminado.',
+        'stage' => ProjectUpdate::STAGE_DEVELOPMENT,
         'status' => ProjectUpdate::STATUS_APPROVED,
         'approved_at' => now()->subDay(),
         'approved_by' => $this->professor->id,
     ]);
 
     createProjectUpdate($this->assignment, [
-        'description' => 'Desarrollo en curso.',
-        'stage' => ProjectUpdate::STAGE_DEVELOPMENT,
+        'description' => 'Pruebas en curso.',
+        'stage' => ProjectUpdate::STAGE_TESTING,
     ]);
 
     $this->actingAs($this->student)->get("/ideas/{$this->idea->id}")
         ->assertOk()
         ->assertSee('Progreso de tus entregas')
-        ->assertSee('Etapas aprobadas: 2 de 5')
-        ->assertSee('40%')
-        ->assertSee('Última etapa aprobada: Diseño')
+        ->assertSee('Etapas aprobadas: 2 de 4')
+        ->assertSee('50%')
+        ->assertSee('Última etapa aprobada: Desarrollo')
         ->assertSee('Pendiente');
 });
 
@@ -296,8 +296,8 @@ test('la tabla de avances del alumno muestra el estado de cada entrega', functio
     ]);
 
     createProjectUpdate($this->assignment, [
-        'description' => 'Diseño pendiente de revisión.',
-        'stage' => ProjectUpdate::STAGE_DESIGN,
+        'description' => 'Desarrollo pendiente de revisión.',
+        'stage' => ProjectUpdate::STAGE_DEVELOPMENT,
         'status' => ProjectUpdate::STATUS_PENDING,
     ]);
 
@@ -313,7 +313,7 @@ test('la tabla de avances del alumno muestra el estado de cada entrega', functio
         ->assertSee('Estado de cada avance que enviaste.')
         ->assertSee('3 registros')
         ->assertSee('Análisis')
-        ->assertSee('Diseño')
+        ->assertSee('Desarrollo')
         ->assertSee('Pruebas')
         ->assertSee('Aprobado')
         ->assertSee('Pendiente de revisión')
@@ -404,8 +404,8 @@ test('el alumno ve el seguimiento de entregas en la lista de postulaciones', fun
         ->assertSee('Entrega pendiente en la lista.')
         ->assertSee('https://github.com/camila/lista')
         ->assertSee('Progreso de tus entregas')
-        ->assertSee('Etapas aprobadas: 1 de 5')
-        ->assertSee('20%');
+        ->assertSee('Etapas aprobadas: 1 de 4')
+        ->assertSee('25%');
 });
 
 test('una postulacion aceptada sin avances muestra el estado vacio del seguimiento', function () {

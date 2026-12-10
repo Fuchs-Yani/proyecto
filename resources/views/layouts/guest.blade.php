@@ -6,21 +6,28 @@
         <meta name="csrf-token" content="{{ csrf_token() }}">
         <title>IDEATÓN</title>
         <link rel="preconnect" href="https://fonts.bunny.net">
-        <link href="https://fonts.bunny.net/css?family=figtree:400,500,600&display=swap" rel="stylesheet" />
+        <link href="https://fonts.bunny.net/css?family=figtree:400,500,600,700&display=swap" rel="stylesheet" />
         @vite(['resources/css/app.css', 'resources/js/app.js'])
     </head>
-    <body class="font-sans antialiased bg-slate-100 text-slate-800">
-        <header class="bg-white border-b border-slate-200">
-            <div class="max-w-md mx-auto px-4 py-3 flex items-center justify-between">
-                <a href="/" class="font-bold text-slate-900">IDEATÓN</a>
-                <a href="/" class="text-sm text-slate-500 underline">Volver al inicio</a>
+    <body class="min-h-screen bg-ink-950 font-sans text-neutral-200 antialiased">
+        <div class="surface-grid min-h-screen">
+            <header class="border-b border-white/5">
+                <div class="mx-auto flex max-w-md items-center justify-between px-4 py-4">
+                    <a href="/" class="flex items-center gap-2 font-bold text-white">
+                        <span class="h-2 w-2 rounded-full bg-accent glow-accent"></span>
+                        IDEATÓN
+                    </a>
+                    <a href="/" class="text-sm text-neutral-500 transition hover:text-white">Volver al inicio</a>
+                </div>
+            </header>
+
+            <div class="flex flex-col items-center px-4 pt-10 pb-12">
+                <div class="w-full rounded-2xl border border-white/10 bg-ink-850/90 p-6 shadow-2xl shadow-black/50 backdrop-blur sm:max-w-md">
+                    {{ $slot }}
+                </div>
+
+                <p class="mt-6 text-xs text-neutral-600">Instituto Sedes Sapientiae 2026</p>
             </div>
-        </header>
-        <div class="min-h-screen flex flex-col items-center pt-10 px-4">
-            <div class="w-full sm:max-w-md bg-white border border-slate-200 rounded-lg px-6 py-6 shadow-sm">
-                {{ $slot }}
-            </div>
-            <p class="mt-6 text-xs text-slate-500">Instituto Sedes Sapientiae 2026</p>
         </div>
     </body>
 </html>

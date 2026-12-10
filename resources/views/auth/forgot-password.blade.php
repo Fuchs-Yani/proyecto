@@ -1,25 +1,29 @@
 <x-guest-layout>
-    <div class="mb-4 text-sm text-gray-600 dark:text-gray-400">
-        {{ __('Forgot your password? No problem. Just let us know your email address and we will email you a password reset link that will allow you to choose a new one.') }}
+    <div class="text-center">
+        <span class="eyebrow">IDEATÓN</span>
+        <h1 class="mt-2 text-2xl font-bold tracking-tight text-white">Recuperar contraseña</h1>
+        <p class="mt-2 text-sm text-neutral-500">
+            Escribí tu correo y te enviaremos un enlace para elegir una nueva contraseña.
+        </p>
     </div>
 
-    <!-- Session Status -->
-    <x-auth-session-status class="mb-4" :status="session('status')" />
+    <x-auth-session-status class="mt-4" :status="session('status')" />
 
-    <form method="POST" action="{{ route('password.email') }}">
+    <form method="POST" action="{{ route('password.email') }}" class="mt-6 space-y-4">
         @csrf
 
-        <!-- Email Address -->
         <div>
-            <x-input-label for="email" :value="__('Email')" />
-            <x-text-input id="email" class="block mt-1 w-full" type="email" name="email" :value="old('email')" required autofocus />
+            <x-input-label for="email" :value="__('Correo electrónico')" />
+            <x-text-input id="email" class="mt-1" type="email" name="email" :value="old('email')" required autofocus placeholder="tu@correo.com" />
             <x-input-error :messages="$errors->get('email')" class="mt-2" />
         </div>
 
-        <div class="flex items-center justify-end mt-4">
-            <x-primary-button>
-                {{ __('Email Password Reset Link') }}
-            </x-primary-button>
-        </div>
+        <button class="btn-primary w-full">
+            {{ __('Enviar enlace de recuperación') }}
+        </button>
+
+        <p class="text-center text-sm text-neutral-500">
+            <a href="{{ route('login') }}" class="text-neutral-400 underline underline-offset-2 hover:text-white">Volver a ingresar</a>
+        </p>
     </form>
 </x-guest-layout>

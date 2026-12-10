@@ -1,25 +1,26 @@
 <x-app-layout>
     <x-slot name="header">
         <div>
-            <h2 class="text-xl font-bold text-slate-900">Avances</h2>
-            <p class="text-sm text-slate-500">Revisá los avances enviados por los alumnos y aprobá los que estén listos.</p>
+            <span class="eyebrow">Seguimiento</span>
+            <h2 class="heading mt-1">Avances</h2>
+            <p class="subheading">Revisá los avances enviados por los alumnos y aprobá los que estén listos.</p>
         </div>
     </x-slot>
 
-    <div class="py-6 max-w-6xl mx-auto px-4 space-y-4">
+    <div class="mx-auto max-w-6xl space-y-4 px-4 py-6">
         <x-flash-toast />
 
         @forelse ($ideas as $idea)
-            <section class="bg-white border border-slate-200 rounded-lg overflow-hidden">
-                <header class="flex flex-wrap items-start justify-between gap-3 border-b border-slate-100 bg-slate-50 px-4 py-3">
+            <section class="overflow-hidden rounded-2xl border border-white/5 bg-ink-850">
+                <header class="flex flex-wrap items-start justify-between gap-3 border-b border-white/5 bg-white/[0.02] px-4 py-3">
                     <div class="min-w-0">
-                        <a href="{{ route('ideas.show', $idea) }}" class="font-bold text-slate-900 hover:underline">{{ $idea->title }}</a>
-                        <p class="text-sm text-slate-500">
+                        <a href="{{ route('ideas.show', $idea) }}" class="font-bold text-white hover:text-accent">{{ $idea->title }}</a>
+                        <p class="text-sm text-neutral-500">
                             Beneficiario: {{ $idea->organizer->name ?? '—' }}
                             · {{ $idea->total_updates_count }} {{ $idea->total_updates_count === 1 ? 'avance' : 'avances' }}
                         </p>
                     </div>
-                    <span class="inline-flex items-center rounded-full border px-2 py-0.5 text-xs font-semibold {{ $idea->pending_updates_count > 0 ? 'border-amber-200 bg-amber-50 text-amber-700' : 'border-emerald-200 bg-emerald-50 text-emerald-700' }}">
+                    <span class="badge {{ $idea->pending_updates_count > 0 ? 'badge-amber' : 'badge-accent' }}">
                         {{ $idea->pending_updates_count }} {{ $idea->pending_updates_count === 1 ? 'pendiente' : 'pendientes' }}
                     </span>
                 </header>
@@ -31,7 +32,7 @@
                 </div>
             </section>
         @empty
-            <div class="bg-white border border-slate-200 rounded-lg px-4 py-8 text-center text-sm text-slate-500">
+            <div class="panel px-4 py-8 text-center text-sm text-neutral-500">
                 Todavía no hay avances enviados por los alumnos.
             </div>
         @endforelse

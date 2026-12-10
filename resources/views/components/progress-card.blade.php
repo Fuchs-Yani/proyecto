@@ -10,13 +10,13 @@
     $rejected = $update->isRejected();
 @endphp
 
-<article id="avance-{{ $update->id }}" class="rounded-lg border border-slate-200 bg-white p-4 space-y-3">
+<article id="avance-{{ $update->id }}" class="space-y-3 rounded-xl border border-white/5 bg-white/[0.02] p-4">
     <header class="flex flex-wrap items-center justify-between gap-2">
-        <div class="flex flex-wrap items-center gap-2 text-sm text-slate-600">
+        <div class="flex flex-wrap items-center gap-2 text-sm text-neutral-400">
             @if ($showStudent && $update->student)
                 <x-avatar :user="$update->student" size="h-7 w-7" />
-                <span class="font-semibold text-slate-900">{{ $update->student->name }}</span>
-                <span aria-hidden="true">·</span>
+                <span class="font-semibold text-white">{{ $update->student->name }}</span>
+                <span aria-hidden="true" class="text-neutral-600">·</span>
             @endif
             <time datetime="{{ $update->created_at?->toIso8601String() }}">
                 {{ $update->created_at?->format('d/m/Y H:i') }}
@@ -25,24 +25,24 @@
 
         <div class="flex flex-wrap items-center gap-2">
             @if ($update->stage)
-                <span class="inline-flex items-center rounded-full border border-slate-200 bg-slate-50 px-2 py-0.5 text-xs font-semibold text-slate-600">
+                <span class="badge">
                     {{ $update->stageLabel() }}
                 </span>
             @endif
 
-            <span class="inline-flex items-center rounded-full border px-2 py-0.5 text-xs font-semibold {{ $approved ? 'border-emerald-200 bg-emerald-50 text-emerald-700' : ($rejected ? 'border-red-200 bg-red-50 text-red-700' : 'border-amber-200 bg-amber-50 text-amber-700') }}">
+            <span class="badge {{ $approved ? 'badge-accent' : ($rejected ? 'badge-coral' : 'badge-amber') }}">
                 {{ $approved ? 'Aprobado' : ($rejected ? 'Rechazado' : 'Pendiente de revisión') }}
             </span>
         </div>
     </header>
 
-    <p class="whitespace-pre-line text-sm text-slate-700">{{ $update->description }}</p>
+    <p class="whitespace-pre-line text-sm text-neutral-300">{{ $update->description }}</p>
 
     @if ($showRepository && $update->repository_url)
         <p class="text-sm">
-            <span class="text-slate-500">Repositorio:</span>
+            <span class="text-neutral-500">Repositorio:</span>
             <a href="{{ $update->repository_url }}" target="_blank" rel="noopener noreferrer"
-                class="break-all text-blue-700 underline">{{ $update->repository_url }}</a>
+                class="break-all text-aqua underline underline-offset-2 hover:text-white">{{ $update->repository_url }}</a>
         </p>
     @endif
 
@@ -50,10 +50,10 @@
         <div class="grid grid-cols-2 gap-2 sm:grid-cols-3">
             @foreach ($update->images as $image)
                 <a href="{{ $image->url() }}" target="_blank" rel="noopener noreferrer"
-                    class="block overflow-hidden rounded-md border border-slate-200 bg-slate-50"
+                    class="block overflow-hidden rounded-lg border border-white/5 bg-white/[0.02]"
                     title="{{ $image->original_name }}">
                     <img src="{{ $image->url() }}" alt="Imagen del avance: {{ $image->original_name }}"
-                        class="h-32 w-full object-cover">
+                        class="h-32 w-full object-cover transition duration-300 hover:scale-[1.02]">
                 </a>
             @endforeach
         </div>
@@ -64,7 +64,7 @@
             <form method="POST" action="{{ route('progress.approve', $update) }}">
                 @csrf
                 @method('PATCH')
-                <button class="rounded-md bg-slate-900 px-4 py-2 text-sm text-white hover:bg-slate-800">
+                <button class="btn-primary">
                     Aprobar avance
                 </button>
             </form>
@@ -72,7 +72,7 @@
                 onsubmit="return confirm('¿Rechazar este avance? El alumno podrá enviar uno nuevo.');">
                 @csrf
                 @method('PATCH')
-                <button class="rounded-md border border-red-300 px-4 py-2 text-sm text-red-700 hover:bg-red-50">
+                <button class="btn-danger">
                     Rechazar avance
                 </button>
             </form>
@@ -80,11 +80,11 @@
     @endif
 
     @if ($approved && $update->approved_at)
-        <p class="text-xs text-slate-500">
+        <p class="text-xs text-neutral-500">
             Aprobado el {{ $update->approved_at->format('d/m/Y H:i') }}@if ($update->approver) por {{ $update->approver->name }}@endif.
         </p>
     @elseif ($rejected)
-        <p class="text-xs text-slate-500">
+        <p class="text-xs text-neutral-500">
             Rechazado el {{ $update->updated_at?->format('d/m/Y H:i') }}. Podés enviar un nuevo avance.
         </p>
     @endif

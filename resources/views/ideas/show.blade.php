@@ -1,27 +1,42 @@
 <x-app-layout>
     <x-slot name="header">
-        <h2 class="text-xl font-bold text-slate-900">{{ $projectIdea->title }}</h2>
-        <p class="text-sm text-slate-500">Estado: {{ ['available' => 'Disponible', 'in_development' => 'En desarrollo', 'completed' => 'Terminado', 'cancelled' => 'Cancelado'][$projectIdea->status] ?? $projectIdea->status }} · Beneficiario: {{ $projectIdea->organizer->name ?? '' }}</p>
-        @if ($projectIdea->max_students !== null)
-            <p class="text-sm text-slate-500">
-                Cupo de postulantes: {{ $projectIdea->activeAssignmentsCount() }} / {{ $projectIdea->max_students }}
-                @if (! $projectIdea->hasAvailableSlots()) · Cupo completo @endif
-            </p>
-        @elseif ($projectIdea->isPendingReview())
-            <p class="text-sm text-slate-500">⏳ Pendiente de revisión del profesor.</p>
-        @endif
+        <div class="flex flex-wrap items-start justify-between gap-3">
+            <div>
+                <span class="eyebrow">Proyecto</span>
+                <h2 class="heading mt-1">{{ $projectIdea->title }}</h2>
+                <p class="subheading">
+                    Estado: {{ ['available' => 'Disponible', 'in_development' => 'En desarrollo', 'completed' => 'Terminado', 'cancelled' => 'Cancelado'][$projectIdea->status] ?? $projectIdea->status }}
+                    · Beneficiario: {{ $projectIdea->organizer->name ?? '' }}
+                </p>
+                @if ($projectIdea->max_students !== null)
+                    <p class="subheading">
+                        Cupo de postulantes: {{ $projectIdea->activeAssignmentsCount() }} / {{ $projectIdea->max_students }}
+                        @if (! $projectIdea->hasAvailableSlots()) · Cupo completo @endif
+                    </p>
+                @elseif ($projectIdea->isPendingReview())
+                    <p class="subheading">⏳ Pendiente de revisión del profesor.</p>
+                @endif
+            </div>
+            <span class="badge {{ ['available' => 'badge-accent', 'in_development' => 'badge-aqua', 'completed' => 'badge', 'cancelled' => 'badge-coral'][$projectIdea->status] ?? '' }}">
+                {{ ['available' => 'Disponible', 'in_development' => 'En desarrollo', 'completed' => 'Terminado', 'cancelled' => 'Cancelado'][$projectIdea->status] ?? $projectIdea->status }}
+            </span>
+        </div>
     </x-slot>
-    <div class="py-6 max-w-6xl mx-auto px-4 space-y-3">
+    <div class="mx-auto max-w-6xl space-y-4 px-4 py-6">
         <x-flash-toast />
-        @if ($errors->any())<div class="bg-white border border-red-300 rounded-lg p-3 text-sm text-red-700">{{ $errors->first() }}</div>@endif
+        @if ($errors->any())
+            <div class="rounded-xl border border-coral/30 bg-coral/10 p-3 text-sm text-coral">{{ $errors->first() }}</div>
+        @endif
 
-        <div class="bg-white border border-slate-200 rounded-lg p-4"><p class="text-sm">{{ $projectIdea->description }}</p></div>
+        <div class="panel p-5">
+            <p class="whitespace-pre-line text-sm text-neutral-300">{{ $projectIdea->description }}</p>
+        </div>
 
         @if ($projectIdea->status === 'cancelled' && $projectIdea->cancellation_reason)
-            <div class="bg-white border border-slate-200 rounded-lg p-4 space-y-1">
-                <p class="text-sm text-slate-700"><span class="font-semibold">Motivo de cancelación:</span> {{ $projectIdea->cancellation_reason }}</p>
+            <div class="space-y-1 rounded-xl border border-coral/25 bg-coral/5 p-4">
+                <p class="text-sm text-neutral-300"><span class="font-semibold text-coral">Motivo de cancelación:</span> {{ $projectIdea->cancellation_reason }}</p>
                 @if ($projectIdea->cancelled_at)
-                    <p class="text-xs text-slate-500">Cancelada el {{ $projectIdea->cancelled_at->format('d/m/Y H:i') }}</p>
+                    <p class="text-xs text-neutral-500">Cancelada el {{ $projectIdea->cancelled_at->format('d/m/Y H:i') }}</p>
                 @endif
             </div>
         @endif
@@ -51,17 +66,17 @@
                 title="Progreso del proyecto"
                 subtitle="Basado en las etapas aprobadas por el profesor." />
 
-            <section class="bg-white border border-slate-200 rounded-lg p-4 space-y-3">
+            <section class="panel space-y-3 p-5">
                 <div class="flex flex-wrap items-center justify-between gap-2">
                     <div>
-                        <h3 class="font-bold text-slate-900 text-sm">Avances del proyecto</h3>
-                        <p class="text-xs text-slate-500">
+                        <h3 class="text-sm font-bold text-white">Avances del proyecto</h3>
+                        <p class="text-xs text-neutral-500">
                             {{ $canReviewUpdates
                                 ? 'Todos los avances enviados por los alumnos.'
                                 : 'Solo se muestran las descripciones e imágenes aprobadas por el profesor.' }}
                         </p>
                     </div>
-                    <span class="text-xs text-slate-500">
+                    <span class="text-xs text-neutral-500">
                         {{ $visibleUpdates->count() }} {{ $visibleUpdates->count() === 1 ? 'avance' : 'avances' }}
                     </span>
                 </div>
@@ -83,7 +98,7 @@
                         @endforeach
                     </div>
                 @else
-                    <p class="py-4 text-center text-sm text-slate-500">
+                    <p class="py-4 text-center text-sm text-neutral-500">
                         Todavía no hay avances aprobados por el profesor.
                     </p>
                 @endif
@@ -101,93 +116,91 @@
             @endphp
             <div x-data="{ menu: false, panel: @js($openPanel) }" class="space-y-3">
                 <div class="relative inline-block">
-                    <button type="button" @click="menu = !menu"
-                        class="flex items-center gap-2 px-4 py-2 border border-slate-300 rounded-md text-sm bg-white hover:bg-slate-50">
+                    <button type="button" @click="menu = !menu" class="btn-ghost">
                         Editar idea <span class="text-[10px]">▼</span>
                     </button>
                     <div x-show="menu" x-cloak @click.outside="menu = false"
-                        class="absolute z-20 mt-1 w-64 overflow-hidden rounded-md border border-slate-200 bg-white shadow-lg">
+                        class="absolute z-20 mt-1 w-64 overflow-hidden rounded-xl border border-white/10 bg-ink-800 py-1 shadow-xl shadow-black/50">
                         <button type="button" @click="panel = 'descripcion'; menu = false"
-                            class="block w-full px-3 py-2 text-left text-sm hover:bg-slate-50">Descripción de la idea</button>
+                            class="block w-full px-3 py-2 text-left text-sm text-neutral-300 transition hover:bg-white/5 hover:text-white">Descripción de la idea</button>
                         <button type="button" @click="panel = 'adjuntos'; menu = false"
-                            class="block w-full px-3 py-2 text-left text-sm hover:bg-slate-50">Adjuntos ({{ $projectIdea->attachments->count() }}/{{ \App\Models\ProjectIdea::MAX_ATTACHMENTS }})</button>
+                            class="block w-full px-3 py-2 text-left text-sm text-neutral-300 transition hover:bg-white/5 hover:text-white">Adjuntos ({{ $projectIdea->attachments->count() }}/{{ \App\Models\ProjectIdea::MAX_ATTACHMENTS }})</button>
                         <button type="button" @click="panel = 'etiquetas'; menu = false"
-                            class="block w-full px-3 py-2 text-left text-sm hover:bg-slate-50">Etiquetas</button>
+                            class="block w-full px-3 py-2 text-left text-sm text-neutral-300 transition hover:bg-white/5 hover:text-white">Etiquetas</button>
                     </div>
                 </div>
 
-                <div x-show="panel === 'descripcion'" x-cloak class="bg-white border border-slate-200 rounded-lg p-4 space-y-3">
-                    <h3 class="font-bold text-slate-900 text-sm">Descripción de la idea</h3>
+                <div x-show="panel === 'descripcion'" x-cloak class="panel space-y-3 p-5">
+                    <h3 class="text-sm font-bold text-white">Descripción de la idea</h3>
                     <form method="POST" action="{{ route('ideas.update', $projectIdea) }}" class="space-y-2">
                         @csrf
                         @method('PATCH')
-                        <textarea name="description" rows="6" required spellcheck="false"
-                            class="block w-full border-slate-300 focus:border-slate-900 focus:ring-slate-900 rounded-md shadow-sm text-sm">{{ old('description', $projectIdea->description) }}</textarea>
-                        @error('description')<p class="text-sm text-red-600">{{ $message }}</p>@enderror
+                        <textarea name="description" rows="6" required spellcheck="false" class="field">{{ old('description', $projectIdea->description) }}</textarea>
+                        @error('description')<p class="text-sm text-rose-400">{{ $message }}</p>@enderror
                         <div class="flex items-center gap-2">
-                            <button class="px-4 py-2 bg-slate-900 text-white rounded-md text-sm">Guardar descripción</button>
-                            <button type="button" @click="panel = null" class="px-4 py-2 border border-slate-300 rounded-md text-sm">Cancelar</button>
+                            <button class="btn-primary">Guardar descripción</button>
+                            <button type="button" @click="panel = null" class="btn-ghost">Cancelar</button>
                         </div>
                     </form>
                 </div>
 
-                <div x-show="panel === 'adjuntos'" x-cloak class="bg-white border border-slate-200 rounded-lg p-4">
+                <div x-show="panel === 'adjuntos'" x-cloak class="panel p-5">
                     <div class="flex items-center justify-between">
-                        <h3 class="font-bold text-slate-900 text-sm">Adjuntos ({{ $projectIdea->attachments->count() }}/{{ \App\Models\ProjectIdea::MAX_ATTACHMENTS }})</h3>
-                        <button type="button" @click="panel = null" class="text-sm text-slate-500 underline">Cerrar</button>
+                        <h3 class="text-sm font-bold text-white">Adjuntos ({{ $projectIdea->attachments->count() }}/{{ \App\Models\ProjectIdea::MAX_ATTACHMENTS }})</h3>
+                        <button type="button" @click="panel = null" class="text-sm text-neutral-500 underline hover:text-white">Cerrar</button>
                     </div>
                     @forelse($projectIdea->attachments as $a)
-                        <div class="flex items-center justify-between gap-3 py-2 text-sm border-b border-slate-100">
-                            <div class="flex items-center gap-3 min-w-0">
+                        <div class="flex items-center justify-between gap-3 border-b border-white/5 py-2 text-sm">
+                            <div class="flex min-w-0 items-center gap-3">
                                 @if (in_array(strtolower($a->file_type), ['jpg', 'jpeg', 'png', 'webp', 'gif'], true))
                                     <img src="{{ \Illuminate\Support\Facades\Storage::disk('public')->url($a->file_path) }}"
                                         alt="{{ $a->file_name }}"
-                                        class="h-14 w-14 object-cover rounded border border-slate-200">
+                                        class="h-14 w-14 rounded-lg border border-white/10 object-cover">
                                 @else
-                                    <span class="h-14 w-14 flex items-center justify-center rounded border border-slate-200 bg-slate-50 text-xs font-semibold text-slate-600">{{ strtoupper($a->file_type ?: 'ARCHIVO') }}</span>
+                                    <span class="flex h-14 w-14 items-center justify-center rounded-lg border border-white/10 bg-white/5 text-xs font-semibold text-neutral-400">{{ strtoupper($a->file_type ?: 'ARCHIVO') }}</span>
                                 @endif
-                                <span class="truncate">{{ $a->file_name }} ({{ strtoupper($a->file_type) }})</span>
+                                <span class="truncate text-neutral-300">{{ $a->file_name }} ({{ strtoupper($a->file_type) }})</span>
                             </div>
-                            <span class="flex gap-3 shrink-0">
-                                @can('view', $a)<a href="{{ route('attachments.download', $a) }}" class="underline">Descargar</a>@endcan
+                            <span class="flex shrink-0 gap-3">
+                                @can('view', $a)<a href="{{ route('attachments.download', $a) }}" class="text-accent underline underline-offset-2 hover:text-white">Descargar</a>@endcan
                                 @can('delete', $a)
-                                    <form method="POST" action="{{ route('attachments.destroy', $a) }}">@csrf @method('DELETE')<button class="text-red-700">Eliminar</button></form>
+                                    <form method="POST" action="{{ route('attachments.destroy', $a) }}">@csrf @method('DELETE')<button class="text-coral hover:text-rose-300">Eliminar</button></form>
                                 @endcan
                             </span>
                         </div>
                     @empty
-                        <p class="text-sm text-slate-500 py-2">Sin archivos.</p>
+                        <p class="py-2 text-sm text-neutral-500">Sin archivos.</p>
                     @endforelse
                     @if ($projectIdea->hasReachedAttachmentLimit())
-                        <p class="text-xs text-slate-500 mt-3">Alcanzaste el máximo de {{ \App\Models\ProjectIdea::MAX_ATTACHMENTS }} archivos por idea. Eliminá uno para poder subir otro.</p>
+                        <p class="mt-3 text-xs text-neutral-500">Alcanzaste el máximo de {{ \App\Models\ProjectIdea::MAX_ATTACHMENTS }} archivos por idea. Eliminá uno para poder subir otro.</p>
                     @else
                         @can('create', App\Models\Attachment::class)
                             <form method="POST" action="{{ route('attachments.store', $projectIdea) }}" enctype="multipart/form-data" class="mt-3 flex flex-wrap items-center gap-2">@csrf
                                 <input id="attachment_file" name="file" type="file" accept=".pdf,.jpg,.jpeg,.png,.webp,.gif" class="peer sr-only" required>
-                                <label for="attachment_file" class="inline-flex cursor-pointer items-center rounded-md border border-slate-300 bg-white px-4 py-1.5 text-sm transition hover:bg-slate-50 peer-focus-visible:ring-2 peer-focus-visible:ring-slate-400 peer-focus-visible:ring-offset-2">
+                                <label for="attachment_file" class="btn-ghost cursor-pointer">
                                     Elegir archivo
                                 </label>
-                                <span id="attachment_file_name" class="text-sm text-slate-600">Ningún archivo seleccionado</span>
-                                <button class="px-4 py-1.5 bg-slate-900 text-white rounded-md text-sm">Subir archivo</button>
+                                <span id="attachment_file_name" class="text-sm text-neutral-500">Ningún archivo seleccionado</span>
+                                <button class="btn-primary">Subir archivo</button>
                             </form>
-                            <p class="text-xs text-slate-500 mt-1">PDF o imágenes (JPG, PNG, WEBP, GIF) · máx. 10 MB · hasta {{ \App\Models\ProjectIdea::MAX_ATTACHMENTS }} archivos por idea</p>
+                            <p class="mt-1 text-xs text-neutral-500">PDF o imágenes (JPG, PNG, WEBP, GIF) · máx. 10 MB · hasta {{ \App\Models\ProjectIdea::MAX_ATTACHMENTS }} archivos por idea</p>
                         @endcan
                     @endif
                 </div>
 
-                <div x-show="panel === 'etiquetas'" x-cloak class="bg-white border border-slate-200 rounded-lg p-4 space-y-2">
+                <div x-show="panel === 'etiquetas'" x-cloak class="panel space-y-3 p-5">
                     <div class="flex items-center justify-between">
-                        <h3 class="font-bold text-slate-900 text-sm">Etiquetas</h3>
-                        <button type="button" @click="panel = null" class="text-sm text-slate-500 underline">Cerrar</button>
+                        <h3 class="text-sm font-bold text-white">Etiquetas</h3>
+                        <button type="button" @click="panel = null" class="text-sm text-neutral-500 underline hover:text-white">Cerrar</button>
                     </div>
                     @if ($projectIdea->tags->isNotEmpty())
                         <div class="flex flex-wrap gap-1.5">
                             @foreach ($projectIdea->tags as $tag)
-                                <a href="{{ route('ideas.index', ['tag' => $tag->id]) }}" class="px-2 py-0.5 bg-slate-100 border border-slate-200 rounded-full text-xs text-slate-600 hover:bg-slate-200">#{{ $tag->name }}</a>
+                                <a href="{{ route('ideas.index', ['tag' => $tag->id]) }}" class="badge hover:border-accent/40 hover:text-accent">#{{ $tag->name }}</a>
                             @endforeach
                         </div>
                     @else
-                        <p class="text-sm text-slate-500">Esta idea todavía no tiene etiquetas.</p>
+                        <p class="text-sm text-neutral-500">Esta idea todavía no tiene etiquetas.</p>
                     @endif
 
                     <form method="POST" action="{{ route('ideas.tags.update', $projectIdea) }}" class="flex flex-wrap items-center gap-2 pt-1">
@@ -195,46 +208,46 @@
                         @method('PATCH')
                         <input type="text" name="tags" value="{{ $projectIdea->tags->pluck('name')->implode(', ') }}"
                             placeholder="Ej. educación, gestión, web" spellcheck="false"
-                            class="w-full sm:w-80 rounded-md border border-slate-300 p-2 text-sm" />
-                        <button class="px-4 py-2 bg-slate-900 text-white rounded-md text-sm">Guardar etiquetas</button>
+                            class="field sm:w-80" />
+                        <button class="btn-primary">Guardar etiquetas</button>
                     </form>
-                    <p class="text-xs text-slate-500">Creá hasta {{ \App\Models\ProjectIdea::MAX_TAGS }} etiquetas para tu idea. Separá las etiquetas con comas.</p>
-                    @error('tags')<p class="text-sm text-red-600">{{ $message }}</p>@enderror
+                    <p class="text-xs text-neutral-500">Creá hasta {{ \App\Models\ProjectIdea::MAX_TAGS }} etiquetas para tu idea. Separá las etiquetas con comas.</p>
+                    @error('tags')<p class="text-sm text-rose-400">{{ $message }}</p>@enderror
                 </div>
             </div>
         @endcan
 
         @cannot('update', $projectIdea)
             @if ($projectIdea->tags->isNotEmpty())
-                <div class="bg-white border border-slate-200 rounded-lg p-4">
+                <div class="panel p-4">
                     <div class="flex flex-wrap gap-1.5">
                         @foreach ($projectIdea->tags as $tag)
-                            <a href="{{ route('ideas.index', ['tag' => $tag->id]) }}" class="px-2 py-0.5 bg-slate-100 border border-slate-200 rounded-full text-xs text-slate-600 hover:bg-slate-200">#{{ $tag->name }}</a>
+                            <a href="{{ route('ideas.index', ['tag' => $tag->id]) }}" class="badge hover:border-accent/40 hover:text-accent">#{{ $tag->name }}</a>
                         @endforeach
                     </div>
                 </div>
             @endif
 
-            <div class="bg-white border border-slate-200 rounded-lg p-4">
-                <h3 class="font-bold text-slate-900 text-sm">Adjuntos ({{ $projectIdea->attachments->count() }}/{{ \App\Models\ProjectIdea::MAX_ATTACHMENTS }})</h3>
+            <div class="panel p-5">
+                <h3 class="text-sm font-bold text-white">Adjuntos ({{ $projectIdea->attachments->count() }}/{{ \App\Models\ProjectIdea::MAX_ATTACHMENTS }})</h3>
                 @forelse($projectIdea->attachments as $a)
-                    <div class="flex items-center justify-between gap-3 py-2 text-sm border-b border-slate-100">
-                        <div class="flex items-center gap-3 min-w-0">
+                    <div class="flex items-center justify-between gap-3 border-b border-white/5 py-2 text-sm">
+                        <div class="flex min-w-0 items-center gap-3">
                             @if (in_array(strtolower($a->file_type), ['jpg', 'jpeg', 'png', 'webp', 'gif'], true))
                                 <img src="{{ \Illuminate\Support\Facades\Storage::disk('public')->url($a->file_path) }}"
                                     alt="{{ $a->file_name }}"
-                                    class="h-14 w-14 object-cover rounded border border-slate-200">
+                                    class="h-14 w-14 rounded-lg border border-white/10 object-cover">
                             @else
-                                <span class="h-14 w-14 flex items-center justify-center rounded border border-slate-200 bg-slate-50 text-xs font-semibold text-slate-600">{{ strtoupper($a->file_type ?: 'ARCHIVO') }}</span>
+                                <span class="flex h-14 w-14 items-center justify-center rounded-lg border border-white/10 bg-white/5 text-xs font-semibold text-neutral-400">{{ strtoupper($a->file_type ?: 'ARCHIVO') }}</span>
                             @endif
-                            <span class="truncate">{{ $a->file_name }} ({{ strtoupper($a->file_type) }})</span>
+                            <span class="truncate text-neutral-300">{{ $a->file_name }} ({{ strtoupper($a->file_type) }})</span>
                         </div>
-                        <span class="flex gap-3 shrink-0">
-                            @can('view', $a)<a href="{{ route('attachments.download', $a) }}" class="underline">Descargar</a>@endcan
+                        <span class="flex shrink-0 gap-3">
+                            @can('view', $a)<a href="{{ route('attachments.download', $a) }}" class="text-accent underline underline-offset-2 hover:text-white">Descargar</a>@endcan
                         </span>
                     </div>
                 @empty
-                    <p class="text-sm text-slate-500 py-2">Sin archivos.</p>
+                    <p class="py-2 text-sm text-neutral-500">Sin archivos.</p>
                 @endforelse
             </div>
         @endcannot
@@ -244,12 +257,12 @@
                 onsubmit="return confirm('¿Eliminar esta idea? Solo se puede eliminar mientras no tenga postulaciones.');">
                 @csrf
                 @method('DELETE')
-                <button class="px-4 py-2 border border-red-300 text-red-700 rounded-md text-sm">Eliminar idea</button>
+                <button class="btn-danger">Eliminar idea</button>
             </form>
         @elsecan('cancel', $projectIdea)
-            <div class="bg-white border border-amber-200 rounded-lg p-4 space-y-2">
-                <h3 class="font-bold text-slate-900 text-sm">Cancelar idea</h3>
-                <p class="text-sm text-slate-600">
+            <div class="space-y-2 rounded-xl border border-amber-400/25 bg-amber-400/5 p-5">
+                <h3 class="text-sm font-bold text-amber-200">Cancelar idea</h3>
+                <p class="text-sm text-neutral-400">
                     Esta idea ya tiene postulaciones o trabajo asociado, por lo que no se puede eliminar.
                     Si necesitás detenerla, cancelala indicando un motivo. Se conservarán las postulaciones y los avances.
                 </p>
@@ -257,11 +270,10 @@
                     onsubmit="return confirm('¿Cancelar esta idea? Las postulaciones pendientes serán rechazadas.');">
                     @csrf
                     @method('PATCH')
-                    <label for="cancellation_reason" class="block text-xs font-semibold text-slate-600">Motivo de la cancelación</label>
-                    <textarea id="cancellation_reason" name="cancellation_reason" rows="3" required maxlength="1000"
-                        class="block w-full border-slate-300 focus:border-slate-900 focus:ring-slate-900 rounded-md shadow-sm text-sm">{{ old('cancellation_reason') }}</textarea>
-                    @error('cancellation_reason')<p class="text-sm text-red-600">{{ $message }}</p>@enderror
-                    <button class="px-4 py-2 border border-amber-300 text-amber-800 rounded-md text-sm">Cancelar idea</button>
+                    <label for="cancellation_reason" class="block text-[11px] font-semibold uppercase tracking-[0.14em] text-neutral-400">Motivo de la cancelación</label>
+                    <textarea id="cancellation_reason" name="cancellation_reason" rows="3" required maxlength="1000" class="field">{{ old('cancellation_reason') }}</textarea>
+                    @error('cancellation_reason')<p class="text-sm text-rose-400">{{ $message }}</p>@enderror
+                    <button class="btn-ghost border-amber-400/40 text-amber-200 hover:bg-amber-400/10">Cancelar idea</button>
                 </form>
             </div>
         @endcan
@@ -271,9 +283,9 @@
                 @php
                     $mine = $projectIdea->assignments->firstWhere('student_id', auth()->id());
                 @endphp
-                <div class="bg-white border border-slate-200 rounded-lg p-4 space-y-3">
+                <div class="panel space-y-3 p-5">
                     <div class="flex flex-wrap items-center justify-between gap-2">
-                        <p class="text-sm">
+                        <p class="text-sm text-neutral-300">
                             Ya postulado.
                             @if ($mine)
                                 · {{ ['applied' => 'Postulado', 'accepted' => 'Aceptado', 'rejected' => 'Rechazado', 'in_progress' => 'En progreso', 'completed' => 'Completado', 'withdrawn' => 'Abandonado'][$mine->status] ?? $mine->status }}
@@ -281,14 +293,14 @@
                         </p>
                         @if ($mine)
                             @can('delete', $mine)
-                                <form method="POST" action="{{ route('assignments.destroy', $mine) }}">@csrf @method('DELETE')<button class="px-3 py-1.5 border border-slate-300 rounded-md text-sm text-red-700">Retirar postulación</button></form>
+                                <form method="POST" action="{{ route('assignments.destroy', $mine) }}">@csrf @method('DELETE')<button class="btn-ghost px-3 py-1.5 text-coral">Retirar postulación</button></form>
                             @endcan
                             @can('withdraw', $mine)
                                 <form method="POST" action="{{ route('assignments.withdraw', $mine) }}"
                                     onsubmit="return confirm('¿Abandonar este proyecto? Se liberará tu cupo.');">
                                     @csrf
                                     @method('PATCH')
-                                    <button class="px-3 py-1.5 border border-red-300 rounded-md text-sm text-red-700">Abandonar proyecto</button>
+                                    <button class="btn-danger px-3 py-1.5">Abandonar proyecto</button>
                                 </form>
                             @endcan
                         @endif
@@ -299,13 +311,13 @@
                             $studentUpdates = $mine->updates->sortByDesc('created_at');
                         @endphp
 
-                        <div class="space-y-3 border-t border-slate-100 pt-3">
+                        <div class="space-y-3 border-t border-white/5 pt-3">
                             <div class="flex flex-wrap items-center justify-between gap-2">
                                 <div>
-                                    <p class="text-xs font-semibold uppercase tracking-wide text-slate-500">Seguimiento de entregas</p>
-                                    <p class="text-xs text-slate-500">Todos los avances que enviaste, con su estado actual.</p>
+                                    <p class="eyebrow">Seguimiento de entregas</p>
+                                    <p class="text-xs text-neutral-500">Todos los avances que enviaste, con su estado actual.</p>
                                 </div>
-                                <span class="text-xs text-slate-500">
+                                <span class="text-xs text-neutral-500">
                                     {{ $studentUpdates->count() }} {{ $studentUpdates->count() === 1 ? 'avance enviado' : 'avances enviados' }}
                                 </span>
                             </div>
@@ -326,52 +338,52 @@
                                     @endforeach
                                 </div>
                             @else
-                                <p class="rounded-md border border-dashed border-slate-200 px-3 py-4 text-center text-sm text-slate-500">
+                                <p class="rounded-xl border border-dashed border-white/10 px-3 py-4 text-center text-sm text-neutral-500">
                                     Todavía no enviaste avances.
                                 </p>
                             @endif
                         </div>
 
                         @if ($mine->canReceiveUpdates())
-                            <div class="border-t border-slate-100 pt-3">
+                            <div class="border-t border-white/5 pt-3">
                                 <x-progress-form :assignment="$mine" />
                             </div>
                         @elseif (in_array($mine->status, ['accepted', 'in_progress'], true))
-                            <p class="border-t border-slate-100 pt-3 text-xs text-slate-500">
+                            <p class="border-t border-white/5 pt-3 text-xs text-neutral-500">
                                 Los avances se habilitan cuando el proyecto está en desarrollo.
                             </p>
                         @elseif ($mine->status === 'applied')
-                            <p class="border-t border-slate-100 pt-3 text-xs text-slate-500">
+                            <p class="border-t border-white/5 pt-3 text-xs text-neutral-500">
                                 Podrás subir avances cuando el profesor acepte tu postulación.
                             </p>
                         @endif
                     @endif
                 </div>
             @elseif ($activeAssignment)
-                <p class="bg-white border border-slate-200 rounded-lg p-3 text-sm">
+                <p class="panel p-4 text-sm text-neutral-300">
                     Ya estás postulado a
-                    <a href="{{ route('ideas.show', $activeAssignment->projectIdea) }}" class="font-semibold underline">
+                    <a href="{{ route('ideas.show', $activeAssignment->projectIdea) }}" class="font-semibold text-accent underline underline-offset-2 hover:text-white">
                         {{ $activeAssignment->projectIdea?->title ?? 'otra idea' }}
                     </a>.
                     Solo podés postularte a una idea, pero podés seguir viendo las demás.
                 </p>
             @elseif ($projectIdea->isPendingReview())
-                <p class="bg-white border rounded-lg p-3 text-sm">El profesor todavía no definió el cupo para esta idea.</p>
+                <p class="panel p-4 text-sm text-neutral-300">El profesor todavía no definió el cupo para esta idea.</p>
             @elseif (! $projectIdea->isOpenForApplications())
-                <p class="bg-white border rounded-lg p-3 text-sm">Esta idea ya no acepta postulaciones.</p>
+                <p class="panel p-4 text-sm text-neutral-300">Esta idea ya no acepta postulaciones.</p>
             @elseif (! $projectIdea->hasAvailableSlots())
-                <p class="bg-white border rounded-lg p-3 text-sm">Esta idea ya alcanzó el cupo máximo de postulantes.</p>
+                <p class="panel p-4 text-sm text-neutral-300">Esta idea ya alcanzó el cupo máximo de postulantes.</p>
             @else
                 @can('create', App\Models\Assignment::class)
-                    <form method="POST" action="{{ route('assignments.store', $projectIdea) }}">@csrf<button class="px-5 py-2.5 bg-slate-900 text-white rounded-md text-sm">Postularme</button></form>
+                    <form method="POST" action="{{ route('assignments.store', $projectIdea) }}">@csrf<button class="btn-primary">Postularme</button></form>
                 @endcan
             @endif
         @endrole
 
         @if (auth()->check() && (auth()->user()->hasAnyRole(['admin', 'profesor']) || $projectIdea->organizer_id === auth()->id()))
-            <div class="bg-white border border-slate-200 rounded-lg p-4">
+            <div class="panel p-5">
                 <div class="flex flex-wrap items-center justify-between gap-2">
-                    <h3 class="font-bold text-slate-900 text-sm">
+                    <h3 class="text-sm font-bold text-white">
                         Postulaciones ({{ $projectIdea->assignments->count() }})
                         · Aceptados: {{ $projectIdea->acceptedAssignmentsCount() }}
                     </h3>
@@ -384,16 +396,16 @@
                     @endhasanyrole
                 </div>
                 @forelse($projectIdea->assignments as $a)
-                    <div class="flex justify-between border-b border-slate-100 py-2 text-sm">
+                    <div class="flex justify-between border-b border-white/5 py-2 text-sm text-neutral-400">
                         <span>
-                            {{ $a->student->name ?? '' }}
+                            <span class="font-medium text-neutral-200">{{ $a->student->name ?? '' }}</span>
                             @if ($a->student?->email) · {{ $a->student->email }} @endif
                             · {{ ['applied' => 'Postulado', 'accepted' => 'Aceptado', 'rejected' => 'Rechazado', 'in_progress' => 'En progreso', 'completed' => 'Completado', 'withdrawn' => 'Abandonado'][$a->status] ?? $a->status }}
                             · {{ $a->applied_at?->format('d/m/Y') }}
                         </span>
                     </div>
                 @empty
-                    <p class="text-sm text-slate-500">Sin postulaciones.</p>
+                    <p class="py-2 text-sm text-neutral-500">Sin postulaciones.</p>
                 @endforelse
             </div>
         @endif

@@ -24,7 +24,7 @@ class AssignmentController extends Controller
             : null;
 
         if ($user->hasRole('student')) {
-            $assignments = Assignment::with(['projectIdea', 'updates.images'])
+            $assignments = Assignment::with(['projectIdea.organizer', 'updates.images'])
                 ->where('student_id', $user->id)
                 ->when($status, fn ($query) => $query->where('status', $status))
                 ->search($request->query('search'))

@@ -26,11 +26,14 @@ beforeEach(function () {
         ->syncPermissions(['ViewAny:ProjectIdea', 'View:ProjectIdea', 'ViewAny:Assignment', 'View:Assignment']);
 });
 
-test('se notifica al docente cuando un beneficiario publica una idea', function () {
+test('se notifica a todos los docentes cuando un beneficiario publica una idea', function () {
     Role::firstOrCreate(['name' => 'profesor', 'guard_name' => 'web']);
 
     $professor = User::factory()->create();
     $professor->assignRole('profesor');
+
+    $otherProfessor = User::factory()->create();
+    $otherProfessor->assignRole('profesor');
 
     $beneficiario = User::factory()->create();
     $beneficiario->assignRole('beneficiario');
@@ -40,12 +43,14 @@ test('se notifica al docente cuando un beneficiario publica una idea', function 
         'description' => 'Necesitamos organizar los turnos del club.',
     ])->assertRedirect();
 
-    $notification = $professor->notifications()->first();
+    foreach ([$professor, $otherProfessor] as $docente) {
+        $notification = $docente->notifications()->first();
 
-    expect($notification)->not->toBeNull()
-        ->and($notification->data['type'])->toBe('project_idea_submitted')
-        ->and($notification->data['title'])->toBe('Nueva idea para revisar')
-        ->and($notification->data['message'])->toContain('Sistema de turnos para el club');
+        expect($notification)->not->toBeNull()
+            ->and($notification->data['type'])->toBe('project_idea_submitted')
+            ->and($notification->data['title'])->toBe('Nueva idea para revisar')
+            ->and($notification->data['message'])->toContain('Sistema de turnos para el club');
+    }
 });
 
 test('un beneficiario puede crear una idea', function () {
@@ -292,9 +297,9 @@ test('el beneficiario ve la barra de avances por etapas en mis ideas', function 
 
     foreach ([
         [ProjectUpdate::STAGE_ANALYSIS, 'Análisis aprobado.', ProjectUpdate::STATUS_APPROVED, now()->subDays(3)],
-        [ProjectUpdate::STAGE_DESIGN, 'Diseño aprobado.', ProjectUpdate::STATUS_APPROVED, now()->subDays(2)],
-        [ProjectUpdate::STAGE_DEVELOPMENT, 'Desarrollo pendiente.', ProjectUpdate::STATUS_PENDING, null],
-        [ProjectUpdate::STAGE_TESTING, 'Pruebas rechazadas.', ProjectUpdate::STATUS_REJECTED, null],
+        [ProjectUpdate::STAGE_DEVELOPMENT, 'Desarrollo aprobado.', ProjectUpdate::STATUS_APPROVED, now()->subDays(2)],
+        [ProjectUpdate::STAGE_TESTING, 'Pruebas pendientes.', ProjectUpdate::STATUS_PENDING, null],
+        [ProjectUpdate::STAGE_DELIVERY, 'Entrega rechazada.', ProjectUpdate::STATUS_REJECTED, null],
     ] as [$stage, $description, $status, $approvedAt]) {
         ProjectUpdate::create([
             'assignment_id' => $assignment->id,
@@ -312,10 +317,10 @@ test('el beneficiario ve la barra de avances por etapas en mis ideas', function 
         ->assertOk()
         ->assertSee('Proyecto con etapas aprobadas')
         ->assertSee('Progreso del proyecto')
-        ->assertSee('Etapas aprobadas: 2 de 5')
-        ->assertSee('40%')
+        ->assertSee('Etapas aprobadas: 2 de 4')
+        ->assertSee('50%')
         ->assertSee('Avances aprobados: 2')
-        ->assertSee('Última etapa aprobada: Diseño');
+        ->assertSee('Última etapa aprobada: Desarrollo');
 });
 
 test('el beneficiario no ve avances pendientes ni rechazados en la barra de mis ideas', function () {
@@ -351,14 +356,14 @@ test('el beneficiario no ve avances pendientes ni rechazados en la barra de mis 
         'project_idea_id' => $idea->id,
         'student_id' => $student->id,
         'description' => 'Avance rechazado oculto',
-        'stage' => ProjectUpdate::STAGE_DESIGN,
+        'stage' => ProjectUpdate::STAGE_DEVELOPMENT,
         'status' => ProjectUpdate::STATUS_REJECTED,
     ]);
 
     $this->actingAs($beneficiario)->get('/mis-ideas')
         ->assertOk()
         ->assertSee('Progreso del proyecto')
-        ->assertSee('Etapas aprobadas: 0 de 5')
+        ->assertSee('Etapas aprobadas: 0 de 4')
         ->assertSee('0%')
         ->assertSee('Avances aprobados: 0')
         ->assertDontSee('Última etapa aprobada');

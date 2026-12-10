@@ -20,8 +20,6 @@ class ProjectUpdate extends Model
 
     public const STAGE_ANALYSIS = 'analisis';
 
-    public const STAGE_DESIGN = 'diseno';
-
     public const STAGE_DEVELOPMENT = 'desarrollo';
 
     public const STAGE_TESTING = 'pruebas';
@@ -35,7 +33,6 @@ class ProjectUpdate extends Model
      */
     public const STAGES = [
         self::STAGE_ANALYSIS => 'Análisis',
-        self::STAGE_DESIGN => 'Diseño',
         self::STAGE_DEVELOPMENT => 'Desarrollo',
         self::STAGE_TESTING => 'Pruebas',
         self::STAGE_DELIVERY => 'Entrega',

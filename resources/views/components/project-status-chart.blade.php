@@ -18,7 +18,7 @@
     <div class="relative h-44 w-44 shrink-0">
         <svg viewBox="0 0 200 200" class="h-44 w-44 -rotate-90" role="img"
             aria-label="{{ $ariaLabel }}">
-            <circle cx="100" cy="100" r="{{ $radius }}" fill="none" stroke="#e2e8f0" stroke-width="26" />
+            <circle cx="100" cy="100" r="{{ $radius }}" fill="none" stroke="rgba(255,255,255,0.07)" stroke-width="26" />
 
             @if ($total > 0)
                 @foreach ($segments as $segment)
@@ -27,9 +27,9 @@
                         $length = $circumference * ($segment['value'] / $total);
                     @endphp
                     <circle cx="100" cy="100" r="{{ $radius }}" fill="none"
-                        stroke="{{ $segment['color'] }}" stroke-width="26"
+                        stroke="{{ $segment['color'] }}" stroke-width="26" stroke-linecap="butt"
                         stroke-dasharray="{{ $length }} {{ $circumference - $length }}"
-                        stroke-dashoffset="{{ -$dashOffset }}">
+                        stroke-dashoffset="{{ -$dashOffset }}" style="filter: drop-shadow(0 0 6px {{ $segment['color'] }}40)">
                         <title>{{ $segment['label'] }}: {{ $segment['value'] }}</title>
                     </circle>
                     @php
@@ -40,8 +40,8 @@
         </svg>
 
         <div class="absolute inset-0 flex flex-col items-center justify-center">
-            <span class="text-2xl font-bold text-slate-900">{{ $total }}</span>
-            <span class="text-xs text-slate-500">{{ $centerLabel }}</span>
+            <span class="text-2xl font-bold text-white">{{ $total }}</span>
+            <span class="text-xs text-neutral-500">{{ $centerLabel }}</span>
         </div>
     </div>
 
@@ -53,11 +53,11 @@
             <li class="flex items-center justify-between gap-3 text-sm">
                 <span class="flex min-w-0 items-center gap-2">
                     <span class="h-2.5 w-2.5 shrink-0 rounded-full" style="background-color: {{ $segment['color'] }}"></span>
-                    <span class="truncate text-slate-700">{{ $segment['label'] }}</span>
+                    <span class="truncate text-neutral-400">{{ $segment['label'] }}</span>
                 </span>
-                <span class="shrink-0 font-semibold text-slate-900">
+                <span class="shrink-0 font-semibold text-white">
                     {{ $segment['value'] }}
-                    <span class="text-xs font-normal text-slate-500">({{ $percentage }}%)</span>
+                    <span class="text-xs font-normal text-neutral-500">({{ $percentage }}%)</span>
                 </span>
             </li>
         @endforeach

@@ -69,7 +69,7 @@ class ProjectRequirementController extends Controller
 
         $projectIdea->organizer?->notify(new ProjectRequirementSubmitted($projectIdea));
 
-        User::whereHas('roles', fn ($query) => $query->where('name', 'profesor'))
+        User::professors()
             ->get()
             ->each(fn (User $professor) => $professor->notify(new ProjectRequirementSubmitted($projectIdea)));
 

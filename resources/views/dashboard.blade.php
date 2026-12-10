@@ -2,137 +2,153 @@
     @unless (auth()->user()->hasRole('beneficiario'))
         <x-slot name="header">
             @if (auth()->user()->hasAnyRole(['student', 'profesor']))
-                <h2 class="text-xl font-bold text-slate-900">Panel</h2>
+                <div class="flex flex-wrap items-end justify-between gap-3">
+                    <div>
+                        <span class="eyebrow">IDEATÓN</span>
+                        <h2 class="heading mt-1">Panel</h2>
+                    </div>
+                    <span class="badge">{{ auth()->user()->roleLabel() }}</span>
+                </div>
             @else
-                <h2 class="text-xl font-bold text-slate-900">Panel · {{ auth()->user()->roleLabel() }}</h2>
+                <div class="flex flex-wrap items-end justify-between gap-3">
+                    <div>
+                        <span class="eyebrow">IDEATÓN</span>
+                        <h2 class="heading mt-1">Panel · {{ auth()->user()->roleLabel() }}</h2>
+                    </div>
+                </div>
             @endif
         </x-slot>
     @endunless
 
-    <div class="py-6 max-w-6xl mx-auto px-4 space-y-3">
+    <div class="mx-auto max-w-6xl space-y-4 px-4 py-6">
         @if (auth()->user()->hasRole('student'))
-            <div class="flex items-end justify-between gap-4">
+            <div class="flex flex-wrap items-end justify-between gap-4">
                 <div>
-                    <h3 class="font-bold text-slate-900">Ideas publicadas</h3>
-                    <p class="text-sm text-slate-500">Explora las ideas disponibles y postulate a la que te interese.</p>
+                    <span class="eyebrow">Explorar</span>
+                    <h3 class="heading mt-1">Ideas publicadas</h3>
+                    <p class="subheading">Explorá las ideas disponibles y postulate a la que te interese.</p>
                 </div>
             </div>
 
             @include('ideas._list', ['ideas' => $ideas])
         @elseif (auth()->user()->hasRole('profesor'))
-            <div>
-                <h2 class="text-xl font-bold text-slate-900">Hola, {{ auth()->user()->name }}</h2>
-                <p class="text-sm text-slate-500">Este es el resumen de tus ideas y proyectos.</p>
+            <div class="flex flex-wrap items-end justify-between gap-3">
+                <div>
+                    <span class="eyebrow">Resumen</span>
+                    <h2 class="heading mt-1">Hola, {{ auth()->user()->name }}</h2>
+                    <p class="subheading">Este es el resumen de tus ideas y proyectos.</p>
+                </div>
+                <span class="badge badge-accent">Docente</span>
             </div>
 
-            <div class="grid grid-cols-1 gap-3 lg:grid-cols-3">
-                <section class="rounded-lg border border-slate-200 bg-white p-4 lg:col-span-2">
+            <div class="grid grid-cols-1 gap-4 lg:grid-cols-3">
+                <section class="panel p-5 lg:col-span-2">
                     <div class="mb-4">
-                        <h3 class="font-bold text-slate-900">Estado de los proyectos</h3>
-                        <p class="text-sm text-slate-500">Distribución global según la etapa de cada proyecto.</p>
+                        <h3 class="font-bold text-white">Estado de los proyectos</h3>
+                        <p class="text-sm text-neutral-500">Distribución global según la etapa de cada proyecto.</p>
                     </div>
                     <x-project-status-chart :segments="$projectStatuses" />
                 </section>
 
-                <section class="rounded-lg border border-slate-200 bg-white p-4">
-                    <h3 class="font-bold text-slate-900">Acciones pendientes</h3>
-                    <p class="text-sm text-slate-500">Lo que requiere tu revisión ahora.</p>
+                <section class="panel p-5">
+                    <h3 class="font-bold text-white">Acciones pendientes</h3>
+                    <p class="text-sm text-neutral-500">Lo que requiere tu revisión ahora.</p>
 
                     <div class="mt-4 space-y-3">
                         <a href="{{ route('assignments.index', ['status' => 'applied']) }}"
-                            class="block rounded-lg border border-slate-200 p-3 transition hover:border-slate-400">
-                            <p class="text-sm text-slate-500">Postulaciones por evaluar</p>
-                            <p class="text-2xl font-bold text-slate-900">{{ $pendingApplicationsCount }}</p>
+                            class="block rounded-xl border border-white/5 bg-white/[0.02] p-4 transition hover:border-accent/30 hover:bg-white/[0.04]">
+                            <p class="text-sm text-neutral-500">Postulaciones por evaluar</p>
+                            <p class="mt-1 text-3xl font-black text-white">{{ $pendingApplicationsCount }}</p>
                         </a>
                         <a href="{{ route('progress.index') }}"
-                            class="block rounded-lg border border-slate-200 p-3 transition hover:border-slate-400">
-                            <p class="text-sm text-slate-500">Avances pendientes</p>
-                            <p class="text-2xl font-bold text-slate-900">{{ $pendingUpdatesCount }}</p>
+                            class="block rounded-xl border border-white/5 bg-white/[0.02] p-4 transition hover:border-accent/30 hover:bg-white/[0.04]">
+                            <p class="text-sm text-neutral-500">Avances pendientes</p>
+                            <p class="mt-1 text-3xl font-black text-white">{{ $pendingUpdatesCount }}</p>
                         </a>
                     </div>
                 </section>
             </div>
 
-            <div class="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-4 gap-3">
-                <a href="{{ route('professor.students') }}" class="bg-white border border-slate-200 rounded-lg p-4 hover:border-slate-400">
-                    <p class="text-sm text-slate-500">Alumnos</p>
-                    <p class="text-2xl font-bold text-slate-900">{{ $stats['students'] }}</p>
+            <div class="grid grid-cols-1 gap-3 sm:grid-cols-2 lg:grid-cols-4">
+                <a href="{{ route('professor.students') }}" class="panel p-4 transition hover:border-white/15">
+                    <p class="text-xs uppercase tracking-wide text-neutral-500">Alumnos</p>
+                    <p class="mt-1 text-2xl font-black text-white">{{ $stats['students'] }}</p>
                 </a>
                 @can('viewAny', App\Models\Assignment::class)
-                <a href="{{ route('assignments.index') }}" class="bg-white border border-slate-200 rounded-lg p-4 hover:border-slate-400">
-                    <p class="text-sm text-slate-500">Postulaciones</p>
-                    <p class="text-2xl font-bold text-slate-900">{{ $stats['applications'] }}</p>
+                <a href="{{ route('assignments.index') }}" class="panel p-4 transition hover:border-white/15">
+                    <p class="text-xs uppercase tracking-wide text-neutral-500">Postulaciones</p>
+                    <p class="mt-1 text-2xl font-black text-white">{{ $stats['applications'] }}</p>
                 </a>
                 @endcan
-                <a href="{{ route('ideas.index') }}" class="bg-white border border-slate-200 rounded-lg p-4 hover:border-slate-400">
-                    <p class="text-sm text-slate-500">Proyectos</p>
-                    <p class="text-2xl font-bold text-slate-900">{{ $stats['ideas'] }}</p>
+                <a href="{{ route('ideas.index') }}" class="panel p-4 transition hover:border-white/15">
+                    <p class="text-xs uppercase tracking-wide text-neutral-500">Proyectos</p>
+                    <p class="mt-1 text-2xl font-black text-white">{{ $stats['ideas'] }}</p>
                 </a>
-                <a href="{{ route('ideas.index') }}" class="bg-white border border-slate-200 rounded-lg p-4 hover:border-slate-400">
-                    <p class="text-sm text-slate-500">Ideas disponibles</p>
-                    <p class="text-2xl font-bold text-slate-900">{{ $stats['available'] }}</p>
+                <a href="{{ route('ideas.index') }}" class="panel p-4 transition hover:border-white/15">
+                    <p class="text-xs uppercase tracking-wide text-neutral-500">Ideas disponibles</p>
+                    <p class="mt-1 text-2xl font-black text-white">{{ $stats['available'] }}</p>
                 </a>
             </div>
 
-            <section class="rounded-lg border border-slate-200 bg-white p-4">
+            <section class="panel p-5">
                 <div class="mb-4 flex flex-wrap items-start justify-between gap-3">
                     <div>
-                        <h3 class="font-bold text-slate-900">Estado de los alumnos</h3>
-                        <p class="text-sm text-slate-500">
+                        <h3 class="font-bold text-white">Estado de los alumnos</h3>
+                        <p class="text-sm text-neutral-500">
                             Cuántos alumnos se postularon y en qué situación está su postulación.
                         </p>
                     </div>
-                    <p class="rounded-full border border-slate-200 bg-slate-50 px-3 py-1 text-sm font-medium text-slate-700">
+                    <span class="badge">
                         {{ $studentSummary['applied'] }} de {{ $studentSummary['total'] }} alumnos ya se postularon
-                    </p>
+                    </span>
                 </div>
 
                 <x-project-status-chart :segments="$studentStatuses" center-label="alumnos" />
             </section>
 
-            <section class="rounded-lg border border-slate-200 bg-white">
-                <div class="flex flex-wrap items-center justify-between gap-2 border-b border-slate-100 px-4 py-3">
+            <section class="panel overflow-hidden">
+                <div class="flex flex-wrap items-center justify-between gap-2 border-b border-white/5 px-5 py-4">
                     <div>
-                        <h3 class="font-bold text-slate-900">Postulaciones por evaluar</h3>
-                        <p class="text-sm text-slate-500">Solicitudes de alumnos que todavía esperan tu decisión.</p>
+                        <h3 class="font-bold text-white">Postulaciones por evaluar</h3>
+                        <p class="text-sm text-neutral-500">Solicitudes de alumnos que todavía esperan tu decisión.</p>
                     </div>
                     @can('viewAny', App\Models\Assignment::class)
-                    <a href="{{ route('assignments.index', ['status' => 'applied']) }}" class="text-sm text-slate-600 underline">Ver todas</a>
+                    <a href="{{ route('assignments.index', ['status' => 'applied']) }}" class="text-sm text-accent underline underline-offset-2 hover:text-white">Ver todas</a>
                     @endcan
                 </div>
 
                 <div class="overflow-x-auto">
-                    <table class="min-w-full divide-y divide-slate-200 text-sm">
-                        <thead class="bg-slate-50 text-left text-xs uppercase tracking-wide text-slate-500">
+                    <table class="table-dark">
+                        <thead>
                             <tr>
-                                <th class="px-4 py-2">Alumno</th>
-                                <th class="px-4 py-2">Proyecto</th>
-                                <th class="px-4 py-2">Fecha de postulación</th>
-                                <th class="px-4 py-2 text-right">Acción</th>
+                                <th>Alumno</th>
+                                <th>Proyecto</th>
+                                <th>Fecha de postulación</th>
+                                <th class="text-right">Acción</th>
                             </tr>
                         </thead>
-                        <tbody class="divide-y divide-slate-100">
+                        <tbody>
                             @forelse ($pendingApplications as $application)
                                 <tr>
-                                    <td class="px-4 py-3 font-medium text-slate-900">{{ $application->student->name ?? '—' }}</td>
-                                    <td class="px-4 py-3 text-slate-600">
+                                    <td class="font-medium">{{ $application->student->name ?? '—' }}</td>
+                                    <td>
                                         @if ($application->projectIdea)
-                                            <a href="{{ route('ideas.show', $application->projectIdea) }}" class="hover:underline">{{ $application->projectIdea->title }}</a>
+                                            <a href="{{ route('ideas.show', $application->projectIdea) }}" class="hover:text-white hover:underline">{{ $application->projectIdea->title }}</a>
                                         @else
                                             —
                                         @endif
                                     </td>
-                                    <td class="px-4 py-3 text-slate-600">{{ $application->applied_at?->format('d/m/Y H:i') ?? '—' }}</td>
-                                    <td class="px-4 py-3 text-right">
+                                    <td>{{ $application->applied_at?->format('d/m/Y H:i') ?? '—' }}</td>
+                                    <td class="text-right">
                                         <a href="{{ route('assignments.index', ['status' => 'applied']) }}#postulacion-{{ $application->id }}"
-                                            class="inline-flex rounded-md bg-slate-900 px-3 py-1.5 text-white hover:bg-slate-800">
+                                            class="btn-primary px-3 py-1.5 text-xs">
                                             Evaluar
                                         </a>
                                     </td>
                                 </tr>
                             @empty
                                 <tr>
-                                    <td colspan="4" class="px-4 py-6 text-center text-slate-500">No hay postulaciones pendientes de evaluación.</td>
+                                    <td colspan="4" class="py-6 text-center text-neutral-500">No hay postulaciones pendientes de evaluación.</td>
                                 </tr>
                             @endforelse
                         </tbody>
@@ -140,50 +156,50 @@
                 </div>
             </section>
 
-            <section class="rounded-lg border border-slate-200 bg-white">
-                <div class="flex flex-wrap items-center justify-between gap-2 border-b border-slate-100 px-4 py-3">
+            <section class="panel overflow-hidden">
+                <div class="flex flex-wrap items-center justify-between gap-2 border-b border-white/5 px-5 py-4">
                     <div>
-                        <h3 class="font-bold text-slate-900">Avances enviados</h3>
-                        <p class="text-sm text-slate-500">Últimas entregas que esperan revisión.</p>
+                        <h3 class="font-bold text-white">Avances enviados</h3>
+                        <p class="text-sm text-neutral-500">Últimas entregas que esperan revisión.</p>
                     </div>
                     @can('viewAny', App\Models\ProjectUpdate::class)
-                    <a href="{{ route('progress.index') }}" class="text-sm text-slate-600 underline">Ver todos</a>
+                    <a href="{{ route('progress.index') }}" class="text-sm text-accent underline underline-offset-2 hover:text-white">Ver todos</a>
                     @endcan
                 </div>
 
                 <div class="overflow-x-auto">
-                    <table class="min-w-full divide-y divide-slate-200 text-sm">
-                        <thead class="bg-slate-50 text-left text-xs uppercase tracking-wide text-slate-500">
+                    <table class="table-dark">
+                        <thead>
                             <tr>
-                                <th class="px-4 py-2">Alumno</th>
-                                <th class="px-4 py-2">Proyecto</th>
-                                <th class="px-4 py-2">Fecha de envío</th>
-                                <th class="px-4 py-2 text-right">Acciones</th>
+                                <th>Alumno</th>
+                                <th>Proyecto</th>
+                                <th>Fecha de envío</th>
+                                <th class="text-right">Acciones</th>
                             </tr>
                         </thead>
-                        <tbody class="divide-y divide-slate-100">
+                        <tbody>
                             @forelse ($pendingUpdates as $update)
                                 <tr>
-                                    <td class="px-4 py-3 font-medium text-slate-900">{{ $update->student->name ?? '—' }}</td>
-                                    <td class="px-4 py-3 text-slate-600">
+                                    <td class="font-medium">{{ $update->student->name ?? '—' }}</td>
+                                    <td>
                                         @if ($update->projectIdea)
-                                            <a href="{{ route('ideas.show', $update->projectIdea) }}" class="hover:underline">{{ $update->projectIdea->title }}</a>
+                                            <a href="{{ route('ideas.show', $update->projectIdea) }}" class="hover:text-white hover:underline">{{ $update->projectIdea->title }}</a>
                                         @else
                                             —
                                         @endif
                                     </td>
-                                    <td class="px-4 py-3 text-slate-600">{{ $update->created_at?->format('d/m/Y H:i') ?? '—' }}</td>
-                                    <td class="px-4 py-3">
+                                    <td>{{ $update->created_at?->format('d/m/Y H:i') ?? '—' }}</td>
+                                    <td>
                                         <div class="flex flex-wrap items-center justify-end gap-2">
                                             <a href="{{ route('progress.index') }}#avance-{{ $update->id }}"
-                                                class="rounded-md border border-slate-300 px-3 py-1.5 text-slate-700 hover:bg-slate-50">
+                                                class="btn-ghost px-3 py-1.5 text-xs">
                                                 Revisar
                                             </a>
                                             @can('approve', $update)
                                                 <form method="POST" action="{{ route('progress.approve', $update) }}">
                                                     @csrf
                                                     @method('PATCH')
-                                                    <button class="rounded-md bg-slate-900 px-3 py-1.5 text-white hover:bg-slate-800">Aprobar</button>
+                                                    <button class="btn-primary px-3 py-1.5 text-xs">Aprobar</button>
                                                 </form>
                                             @endcan
                                             @can('reject', $update)
@@ -191,7 +207,7 @@
                                                     onsubmit="return confirm('¿Rechazar este avance? El alumno podrá enviar uno nuevo.');">
                                                     @csrf
                                                     @method('PATCH')
-                                                    <button class="rounded-md border border-red-300 px-3 py-1.5 text-red-700 hover:bg-red-50">Rechazar</button>
+                                                    <button class="btn-danger px-3 py-1.5 text-xs">Rechazar</button>
                                                 </form>
                                             @endcan
                                         </div>
@@ -199,7 +215,7 @@
                                 </tr>
                             @empty
                                 <tr>
-                                    <td colspan="4" class="px-4 py-6 text-center text-slate-500">No hay avances pendientes de revisión.</td>
+                                    <td colspan="4" class="py-6 text-center text-neutral-500">No hay avances pendientes de revisión.</td>
                                 </tr>
                             @endforelse
                         </tbody>
@@ -209,32 +225,33 @@
         @elseif (auth()->user()->hasRole('beneficiario'))
             <div class="flex flex-wrap items-end justify-between gap-3">
                 <div>
-                    <h2 class="text-xl font-bold text-slate-900">Hola, {{ auth()->user()->name }}</h2>
-                    <p class="text-sm text-slate-500">Este es el resumen de tus ideas y proyectos.</p>
+                    <span class="eyebrow">Resumen</span>
+                    <h2 class="heading mt-1">Hola, {{ auth()->user()->name }}</h2>
+                    <p class="subheading">Este es el resumen de tus ideas y proyectos.</p>
                 </div>
-                <a href="{{ route('ideas.mine') }}" class="rounded-md border border-slate-300 bg-white px-4 py-2 text-sm hover:bg-slate-50">
+                <a href="{{ route('ideas.mine') }}" class="btn-ghost">
                     Ver mis ideas
                 </a>
             </div>
 
-            <section class="rounded-lg border border-slate-200 bg-white">
-                <div class="flex flex-wrap items-center justify-between gap-2 border-b border-slate-100 px-4 py-3">
+            <section class="panel overflow-hidden">
+                <div class="flex flex-wrap items-center justify-between gap-2 border-b border-white/5 px-5 py-4">
                     <div>
-                        <h3 class="font-bold text-slate-900">Avances</h3>
-                        <p class="text-sm text-slate-500">Últimos avances aprobados de tus proyectos.</p>
+                        <h3 class="font-bold text-white">Avances</h3>
+                        <p class="text-sm text-neutral-500">Últimos avances aprobados de tus proyectos.</p>
                     </div>
-                    <span class="rounded-full border border-emerald-200 bg-emerald-50 px-2.5 py-0.5 text-xs font-semibold text-emerald-700">
+                    <span class="badge badge-accent">
                         {{ $beneficiaryUpdatesCount }} {{ $beneficiaryUpdatesCount === 1 ? 'avance aprobado' : 'avances aprobados' }}
                     </span>
                 </div>
 
                 @if ($beneficiaryUpdates->isNotEmpty())
-                    <div class="grid grid-cols-1 gap-3 p-4 lg:grid-cols-2">
+                    <div class="grid grid-cols-1 gap-4 p-5 lg:grid-cols-2">
                         @foreach ($beneficiaryUpdates as $update)
                             <div class="space-y-2">
                                 @if ($update->projectIdea)
                                     <a href="{{ route('ideas.show', $update->projectIdea) }}"
-                                        class="inline-flex text-sm font-semibold text-slate-900 hover:underline">
+                                        class="inline-flex text-sm font-semibold text-accent hover:text-white hover:underline">
                                         {{ $update->projectIdea->title }}
                                     </a>
                                 @endif
@@ -245,45 +262,58 @@
                     </div>
 
                     @if ($beneficiaryUpdatesCount > $beneficiaryUpdates->count())
-                        <p class="border-t border-slate-100 px-4 py-3 text-xs text-slate-500">
+                        <p class="border-t border-white/5 px-5 py-3 text-xs text-neutral-500">
                             Mostrando los últimos {{ $beneficiaryUpdates->count() }} de {{ $beneficiaryUpdatesCount }} avances aprobados.
                         </p>
                     @endif
                 @else
-                    <div class="px-4 py-8 text-center text-sm text-slate-500">
+                    <div class="px-5 py-10 text-center text-sm text-neutral-500">
                         Todavía no hay avances aprobados en tus proyectos.
                     </div>
                 @endif
             </section>
         @elseif (auth()->user()->hasRole('admin'))
-            <div class="bg-slate-800 text-slate-100 rounded-lg px-6 py-3 text-sm text-center">IDEATÓN</div>
-            <div class="grid grid-cols-1 md:grid-cols-3 gap-3">
-                <a href="{{ route('ideas.index') }}" class="bg-white border border-slate-200 rounded-lg p-4 hover:border-slate-400">
-                    <div class="font-bold text-slate-900">Ideas</div>
-                    <div class="text-sm text-slate-500">Lista y revisa el detalle de las ideas y proyectos.</div>
+            <div class="flex flex-wrap items-end justify-between gap-3">
+                <div>
+                    <span class="eyebrow">Administración</span>
+                    <h2 class="heading mt-1">Centro de control</h2>
+                    <p class="subheading">Gestioná ideas, postulaciones y usuarios de IDEATÓN.</p>
+                </div>
+                <span class="badge badge-aqua">Administrador</span>
+            </div>
+
+            <div class="grid grid-cols-1 gap-4 md:grid-cols-2 lg:grid-cols-4">
+                <a href="{{ route('ideas.index') }}" class="panel group p-5 transition hover:border-accent/30">
+                    <div class="flex h-9 w-9 items-center justify-center rounded-lg bg-accent/10 text-accent">💡</div>
+                    <div class="mt-3 font-bold text-white">Ideas</div>
+                    <div class="mt-1 text-sm text-neutral-500">Listá y revisá el detalle de las ideas y proyectos.</div>
                 </a>
                 @can('viewAny', App\Models\Assignment::class)
-                <a href="{{ route('assignments.index') }}" class="bg-white border border-slate-200 rounded-lg p-4 hover:border-slate-400">
-                    <div class="font-bold text-slate-900">Postulaciones</div>
-                    <div class="text-sm text-slate-500">Todas las postulaciones</div>
+                <a href="{{ route('assignments.index') }}" class="panel group p-5 transition hover:border-aqua/30">
+                    <div class="flex h-9 w-9 items-center justify-center rounded-lg bg-aqua/10 text-aqua">📄</div>
+                    <div class="mt-3 font-bold text-white">Postulaciones</div>
+                    <div class="mt-1 text-sm text-neutral-500">Todas las postulaciones del sistema.</div>
                 </a>
                 @endcan
-                <a href="{{ route('profile.edit') }}" class="bg-white border border-slate-200 rounded-lg p-4 hover:border-slate-400">
-                    <div class="font-bold text-slate-900">Editar perfil</div>
-                    <div class="text-sm text-slate-500">Actualiza tus datos y tu contraseña.</div>
+                <a href="{{ route('profile.edit') }}" class="panel group p-5 transition hover:border-violet/30">
+                    <div class="flex h-9 w-9 items-center justify-center rounded-lg bg-violet/10 text-violet">👤</div>
+                    <div class="mt-3 font-bold text-white">Editar perfil</div>
+                    <div class="mt-1 text-sm text-neutral-500">Actualizá tus datos y tu contraseña.</div>
                 </a>
-                <a href="/admin" class="bg-white border border-slate-200 rounded-lg p-4 hover:border-slate-400">
-                    <div class="font-bold text-slate-900">Administración</div>
-                    <div class="text-sm text-slate-500">Accedé al panel de administración.</div>
+                <a href="/admin" class="panel group p-5 transition hover:border-coral/30">
+                    <div class="flex h-9 w-9 items-center justify-center rounded-lg bg-coral/10 text-coral">⚙️</div>
+                    <div class="mt-3 font-bold text-white">Administración</div>
+                    <div class="mt-1 text-sm text-neutral-500">Accedé al panel de administración.</div>
                 </a>
             </div>
-            <div class="bg-white border border-slate-200 rounded-lg p-4 text-sm">
-                <b>Qué ve cada rol:</b>
-                <ul class="list-disc ml-5 text-slate-600">
-                    <li><b>Estudiante:</b> ideas disponibles, postularse/retirar/abandonar proyectos, descargar adjuntos.</li>
-                    <li><b>Beneficiario:</b> ideas, postulaciones de sus ideas, subir/borrar adjuntos propios.</li>
-                    <li><b>Profesor:</b> ideas, adjuntos y seguimiento de postulaciones.</li>
-                    <li><b>Administrador:</b> todo + panel de administración.</li>
+
+            <div class="panel p-5 text-sm">
+                <p class="font-semibold text-white">Qué ve cada rol</p>
+                <ul class="mt-3 space-y-2 text-neutral-400">
+                    <li class="flex gap-2"><span class="text-accent">▪</span><span><b class="text-neutral-200">Estudiante:</b> ideas disponibles, postularse/retirar/abandonar proyectos, descargar adjuntos.</span></li>
+                    <li class="flex gap-2"><span class="text-aqua">▪</span><span><b class="text-neutral-200">Beneficiario:</b> ideas, postulaciones de sus ideas, subir/borrar adjuntos propios.</span></li>
+                    <li class="flex gap-2"><span class="text-violet">▪</span><span><b class="text-neutral-200">Profesor:</b> ideas, adjuntos y seguimiento de postulaciones.</span></li>
+                    <li class="flex gap-2"><span class="text-coral">▪</span><span><b class="text-neutral-200">Administrador:</b> todo + panel de administración.</span></li>
                 </ul>
             </div>
         @endif

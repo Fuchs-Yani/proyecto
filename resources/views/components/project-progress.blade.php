@@ -43,17 +43,17 @@
     $latestStage = $stageRows->reverse()->firstWhere('state', 'approved');
 
     $barColors = [
-        'approved' => 'bg-emerald-500',
+        'approved' => 'bg-accent',
         'pending' => 'bg-amber-400',
-        'rejected' => 'bg-red-400',
-        'empty' => 'bg-slate-200',
+        'rejected' => 'bg-coral',
+        'empty' => 'bg-white/10',
     ];
 
     $cardColors = [
-        'approved' => 'border-emerald-200 bg-emerald-50/70 text-emerald-900',
-        'pending' => 'border-amber-200 bg-amber-50/70 text-amber-900',
-        'rejected' => 'border-red-200 bg-red-50/70 text-red-900',
-        'empty' => 'border-slate-200 bg-slate-50 text-slate-600',
+        'approved' => 'border-accent/25 bg-accent/5 text-accent',
+        'pending' => 'border-amber-400/25 bg-amber-400/5 text-amber-300',
+        'rejected' => 'border-coral/25 bg-coral/5 text-coral',
+        'empty' => 'border-white/5 bg-white/[0.02] text-neutral-500',
     ];
 
     $stateLabels = [
@@ -64,13 +64,13 @@
     ];
 @endphp
 
-<section {{ $attributes->merge(['class' => 'rounded-lg border border-slate-200 bg-white p-4 space-y-3']) }}>
+<section {{ $attributes->merge(['class' => 'space-y-3 rounded-2xl border border-white/5 bg-ink-850 p-4']) }}>
     <div class="flex flex-wrap items-start justify-between gap-3">
         <div>
-            <h3 class="font-bold text-slate-900">{{ $title }}</h3>
-            <p class="text-sm text-slate-500">{{ $subtitle }}</p>
+            <h3 class="font-bold text-white">{{ $title }}</h3>
+            <p class="text-sm text-neutral-500">{{ $subtitle }}</p>
         </div>
-        <span class="rounded-full border border-emerald-200 bg-emerald-50 px-3 py-1 text-sm font-bold text-emerald-700">
+        <span class="badge badge-accent px-3 py-1 text-sm font-bold">
             {{ $percentage }}%
         </span>
     </div>
@@ -83,7 +83,7 @@
         @endforeach
     </div>
 
-    <div class="flex flex-wrap items-center justify-between gap-2 text-xs text-slate-500">
+    <div class="flex flex-wrap items-center justify-between gap-2 text-xs text-neutral-500">
         <span>
             Etapas aprobadas: {{ $approvedStages }} de {{ $totalStages }}
             · Avances aprobados: {{ $approvedUpdates->count() }}
@@ -100,16 +100,16 @@
         @endif
     </div>
 
-    <ol class="grid grid-cols-2 gap-2 sm:grid-cols-3 lg:grid-cols-5">
+    <ol class="grid grid-cols-2 gap-2 sm:grid-cols-3 lg:grid-cols-4">
         @foreach ($stageRows as $stage)
-            <li class="rounded-md border px-2 py-2 {{ $cardColors[$stage['state']] }}">
+            <li class="rounded-lg border px-2 py-2 {{ $cardColors[$stage['state']] }}">
                 <div class="flex items-center gap-1.5">
-                    <span class="flex h-5 w-5 shrink-0 items-center justify-center rounded-full text-[10px] font-bold text-white {{ $barColors[$stage['state']] }}">
+                    <span class="flex h-5 w-5 shrink-0 items-center justify-center rounded-full text-[10px] font-bold text-ink-950 {{ $barColors[$stage['state']] }}">
                         {{ $stage['state'] === 'approved' ? '✓' : $loop->iteration }}
                     </span>
                     <span class="text-xs font-semibold">{{ $stage['label'] }}</span>
                 </div>
-                <p class="mt-1 text-[11px]">{{ $stateLabels[$stage['state']] }}</p>
+                <p class="mt-1 text-[11px] opacity-80">{{ $stateLabels[$stage['state']] }}</p>
             </li>
         @endforeach
     </ol>
