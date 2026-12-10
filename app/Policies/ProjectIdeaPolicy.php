@@ -77,6 +77,48 @@ class ProjectIdeaPolicy
     }
 
     /**
+     * Los alumnos del equipo pueden cargar o actualizar el repositorio desde
+     * el inicio y durante todas las fases del proyecto.
+     */
+    public function updateRepository(AuthUser $authUser, ProjectIdea $projectIdea): bool
+    {
+        if (! $authUser->can('View:ProjectIdea') || ! method_exists($authUser, 'hasRole')) {
+            return false;
+        }
+
+        if (! in_array($projectIdea->status, ['available', 'in_development'], true)) {
+            return false;
+        }
+
+        if ($authUser->hasRole('admin')) {
+            return true;
+        }
+
+        return $authUser->hasRole('student') && $projectIdea->isTeamMember($authUser);
+    }
+
+    /**
+     * Solo un alumno del equipo puede cerrar la entrega y pasar el proyecto a
+     * "Terminado". El administrador conserva el control total.
+     */
+    public function complete(AuthUser $authUser, ProjectIdea $projectIdea): bool
+    {
+        if (! $authUser->can('View:ProjectIdea') || ! method_exists($authUser, 'hasRole')) {
+            return false;
+        }
+
+        if ($projectIdea->status !== 'in_development') {
+            return false;
+        }
+
+        if ($authUser->hasRole('admin')) {
+            return true;
+        }
+
+        return $authUser->hasRole('student') && $projectIdea->isTeamMember($authUser);
+    }
+
+    /**
      * Los alumnos del equipo aceptado pueden preguntar al beneficiario
      * mientras el proyecto está en análisis o en desarrollo.
      */

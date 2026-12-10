@@ -42,7 +42,7 @@
             @endforeach
         </select>
 
-        <select name="year" class="field w-full sm:w-32" aria-label="Filtrar por año de publicación" onchange="this.form.submit()">
+        <select name="year" class="field w-full sm:w-40" aria-label="Filtrar por año de publicación" onchange="this.form.submit()">
             <option value="">Todos los años</option>
             @foreach (($years ?? collect()) as $year)
                 <option value="{{ $year }}" @selected($selectedYear === (string) $year)>{{ $year }}</option>

@@ -2,8 +2,11 @@
 
 use App\Http\Controllers\AssignmentController;
 use App\Http\Controllers\AttachmentController;
+use App\Http\Controllers\CompletedProjectController;
+use App\Http\Controllers\HomeController;
 use App\Http\Controllers\NotificationController;
 use App\Http\Controllers\ProfileController;
+use App\Http\Controllers\ProjectCompletionController;
 use App\Http\Controllers\ProjectIdeaController;
 use App\Http\Controllers\ProjectQuestionController;
 use App\Http\Controllers\ProjectRequirementController;
@@ -15,11 +18,7 @@ use App\Models\ProjectUpdate;
 use App\Models\User;
 use Illuminate\Support\Facades\Route;
 
-Route::get('/', function () {
-    $finished = ProjectIdea::where('status', 'completed')->with('organizer')->latest()->take(3)->get();
-
-    return view('welcome', compact('finished'));
-});
+Route::get('/', HomeController::class);
 
 Route::get('/dashboard', function () {
     $ideas = null;
@@ -218,6 +217,10 @@ Route::middleware('auth')->group(function () {
 Route::get('/ideas', [ProjectIdeaController::class, 'index'])->name('ideas.index');
 Route::get('/ideas/{projectIdea}', [ProjectIdeaController::class, 'show'])->name('ideas.show');
 
+// Galería de proyectos finalizados: listado y detalle consolidado.
+Route::get('/proyectos-terminados', [CompletedProjectController::class, 'index'])->name('completed.index');
+Route::get('/proyectos-terminados/{projectIdea}', [CompletedProjectController::class, 'show'])->name('completed.show');
+
 Route::middleware('auth')->group(function () {
     Route::get('/profile', [ProfileController::class, 'edit'])->name('profile.edit');
     Route::patch('/profile', [ProfileController::class, 'update'])->name('profile.update');
@@ -233,6 +236,10 @@ Route::middleware('auth')->group(function () {
     Route::patch('/ideas/{projectIdea}/etiquetas', [ProjectIdeaController::class, 'updateTags'])->name('ideas.tags.update');
     Route::patch('/ideas/{projectIdea}/cupo', [ProjectIdeaController::class, 'updateQuota'])->name('ideas.quota.update');
     Route::patch('/ideas/{projectIdea}/iniciar', [ProjectIdeaController::class, 'startDevelopment'])->name('ideas.start');
+
+    // ENTREGA FINAL: repositorio durante el proyecto y cierre con entregables.
+    Route::patch('/ideas/{projectIdea}/repositorio', [ProjectCompletionController::class, 'updateRepository'])->name('ideas.repository.update');
+    Route::post('/ideas/{projectIdea}/finalizar', [ProjectCompletionController::class, 'complete'])->name('ideas.complete');
 
     // ANÁLISIS: el equipo pregunta, el beneficiario responde y ambos roles
     // aprueban la lista de requerimientos antes de iniciar el proyecto.

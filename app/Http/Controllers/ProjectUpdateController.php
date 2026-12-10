@@ -69,6 +69,15 @@ class ProjectUpdateController extends Controller
                     'status' => ProjectUpdate::STATUS_PENDING,
                 ]);
 
+                // El repositorio también queda disponible a nivel de proyecto
+                // desde el primer avance en el que el equipo lo informe.
+                if (filled($data['repository_url'] ?? null)
+                    && blank($assignment->projectIdea?->repository_url)) {
+                    $assignment->projectIdea?->update([
+                        'repository_url' => $data['repository_url'],
+                    ]);
+                }
+
                 foreach ((array) $request->file('images', []) as $file) {
                     $path = $file->store('progress-images', 'public');
                     $storedPaths[] = $path;

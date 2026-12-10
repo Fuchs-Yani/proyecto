@@ -11,6 +11,7 @@ use Illuminate\Database\Eloquent\Relations\HasMany;
 use Illuminate\Database\Eloquent\Relations\HasOne;
 use Illuminate\Support\Collection;
 use Illuminate\Support\Facades\DB;
+use Illuminate\Support\Facades\Storage;
 
 class ProjectIdea extends Model
 {
@@ -42,6 +43,12 @@ class ProjectIdea extends Model
         'organizer_id',
         'title',
         'description',
+        'repository_url',
+        'requirements_pdf_path',
+        'tests_pdf_path',
+        'final_image_path',
+        'completed_at',
+        'completed_by',
         'status',
         'max_students',
         'started_early',
@@ -55,6 +62,7 @@ class ProjectIdea extends Model
             'max_students' => 'integer',
             'started_early' => 'boolean',
             'cancelled_at' => 'datetime',
+            'completed_at' => 'datetime',
         ];
     }
 
@@ -165,6 +173,113 @@ class ProjectIdea extends Model
 
             return true;
         });
+    }
+
+    /**
+     * Indica si el proyecto ya fue cerrado y entregado.
+     */
+    public function isCompleted(): bool
+    {
+        return $this->status === 'completed';
+    }
+
+    /**
+     * Indica si la etapa de Pruebas tiene al menos un avance aprobado.
+     */
+    public function testingStageApproved(): bool
+    {
+        if ($this->relationLoaded('updates')) {
+            return $this->updates->contains(
+                fn (ProjectUpdate $update): bool => $update->stage === ProjectUpdate::STAGE_TESTING
+                    && $update->isApproved(),
+            );
+        }
+
+        return $this->updates()
+            ->where('stage', ProjectUpdate::STAGE_TESTING)
+            ->where('status', ProjectUpdate::STATUS_APPROVED)
+            ->exists();
+    }
+
+    /**
+     * Requisitos que debe cumplir el equipo para cerrar la entrega.
+     *
+     * @param  array<int, string>  $incomingFiles  Archivos que se están subiendo en este cierre.
+     * @return array<int, array{key: string, label: string, completed: bool, hint: string}>
+     */
+    public function completionChecklist(array $incomingFiles = []): array
+    {
+        $hasFile = fn (string $key, ?string $path): bool => in_array($key, $incomingFiles, true) || filled($path);
+
+        return [
+            [
+                'key' => 'testing',
+                'label' => 'Etapa de Pruebas aprobada',
+                'completed' => $this->testingStageApproved(),
+                'hint' => 'El profesor debe aprobar al menos un avance de la etapa Pruebas.',
+            ],
+            [
+                'key' => 'repository',
+                'label' => 'Repositorio del proyecto',
+                'completed' => filled($this->repository_url),
+                'hint' => 'Cargá el enlace del repositorio desde el inicio del proyecto.',
+            ],
+            [
+                'key' => 'requirements_pdf',
+                'label' => 'Documentación de requerimientos en PDF',
+                'completed' => $hasFile('requirements_pdf', $this->requirements_pdf_path),
+                'hint' => 'Adjuntá el documento final de requerimientos en formato PDF.',
+            ],
+            [
+                'key' => 'tests_pdf',
+                'label' => 'Documentación de pruebas en PDF',
+                'completed' => $hasFile('tests_pdf', $this->tests_pdf_path),
+                'hint' => 'Adjuntá el informe de pruebas realizadas en formato PDF.',
+            ],
+            [
+                'key' => 'final_image',
+                'label' => 'Imagen del sistema terminado',
+                'completed' => $hasFile('final_image', $this->final_image_path),
+                'hint' => 'Subí una captura o imagen del producto final para exhibirlo.',
+            ],
+        ];
+    }
+
+    /**
+     * Lista de requisitos pendientes para cerrar el proyecto.
+     *
+     * @param  array<int, string>  $incomingFiles
+     * @return array<int, string>
+     */
+    public function completionBlockers(array $incomingFiles = []): array
+    {
+        if ($this->status !== 'in_development') {
+            return ['El proyecto debe estar en desarrollo para poder finalizarse.'];
+        }
+
+        return collect($this->completionChecklist($incomingFiles))
+            ->where('completed', false)
+            ->pluck('hint')
+            ->values()
+            ->all();
+    }
+
+    /**
+     * URLs públicas de los entregables cargados.
+     *
+     * @return array{requirements_pdf: ?string, tests_pdf: ?string, final_image: ?string}
+     */
+    public function deliverableUrls(): array
+    {
+        $url = fn (?string $path): ?string => filled($path)
+            ? Storage::disk('public')->url($path)
+            : null;
+
+        return [
+            'requirements_pdf' => $url($this->requirements_pdf_path),
+            'tests_pdf' => $url($this->tests_pdf_path),
+            'final_image' => $url($this->final_image_path),
+        ];
     }
 
     /**
@@ -384,6 +499,16 @@ class ProjectIdea extends Model
             $idea->attachments()->get()->each(function (Attachment $attachment): void {
                 $attachment->delete();
             });
+
+            $files = array_filter([
+                $idea->requirements_pdf_path,
+                $idea->tests_pdf_path,
+                $idea->final_image_path,
+            ]);
+
+            if ($files !== []) {
+                Storage::disk('public')->delete($files);
+            }
         });
     }
 

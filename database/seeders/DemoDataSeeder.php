@@ -247,6 +247,10 @@ class DemoDataSeeder extends Seeder
                     'started_early' => $data['started_early'] ?? false,
                     'cancellation_reason' => $data['cancellation_reason'] ?? null,
                     'cancelled_at' => $data['cancelled_at'] ?? null,
+                    'completed_at' => $data['status'] === 'completed' ? now()->subDays(60) : null,
+                    'repository_url' => $data['status'] === 'completed'
+                        ? 'https://github.com/ideaton/'.str($data['title'])->slug()
+                        : null,
                 ],
             );
 
@@ -258,6 +262,10 @@ class DemoDataSeeder extends Seeder
 
             $this->projects[$key] = $idea;
             $this->seedAttachments($idea, $data['accent']);
+
+            if ($data['status'] === 'completed') {
+                $this->seedCompletedDeliverables($idea, $data);
+            }
         }
     }
 
@@ -922,6 +930,47 @@ class DemoDataSeeder extends Seeder
             'file_path' => $pngPath,
             'file_type' => 'png',
             'uploaded_at' => now(),
+        ]);
+    }
+
+    /**
+     * Genera la entrega final de los proyectos que ya figuran terminados:
+     * repositorio, documentación en PDF e imagen del sistema.
+     *
+     * @param  array<string, mixed>  $data
+     */
+    private function seedCompletedDeliverables(ProjectIdea $idea, array $data): void
+    {
+        $directory = 'project-deliverables/'.$idea->id;
+
+        $requirements = $directory.'/requerimientos.pdf';
+        $tests = $directory.'/pruebas.pdf';
+        $finalImage = $directory.'/sistema-final.png';
+
+        Storage::disk('public')->put($requirements, $this->makePdf(
+            'Requerimientos · '.$data['title'],
+            $data['description'].' Este documento reúne los requisitos funcionales y los criterios de aceptación acordados con el beneficiario.',
+            $data['accent'],
+        ));
+
+        Storage::disk('public')->put($tests, $this->makePdf(
+            'Informe de pruebas · '.$data['title'],
+            'Se probaron los flujos principales, los permisos por rol y los mensajes de error. Todas las pruebas planificadas resultaron aprobadas.',
+            $data['accent'],
+        ));
+
+        Storage::disk('public')->put($finalImage, $this->makeImage(
+            'Sistema terminado',
+            $data['title'],
+            $data['accent'],
+            1200,
+            750,
+        ));
+
+        $idea->update([
+            'requirements_pdf_path' => $requirements,
+            'tests_pdf_path' => $tests,
+            'final_image_path' => $finalImage,
         ]);
     }
 

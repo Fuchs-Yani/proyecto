@@ -105,6 +105,138 @@
             </section>
         @endif
 
+        @can('updateRepository', $projectIdea)
+            <section class="panel space-y-3 p-5">
+                <div>
+                    <h3 class="text-sm font-bold text-white">Repositorio del proyecto</h3>
+                    <p class="text-xs text-neutral-500">
+                        Cargá el enlace del repositorio desde el inicio. Es obligatorio para cerrar la entrega.
+                    </p>
+                </div>
+
+                <form method="POST" action="{{ route('ideas.repository.update', $projectIdea) }}"
+                    class="flex flex-wrap items-center gap-2">
+                    @csrf
+                    @method('PATCH')
+                    <input type="url" name="repository_url" required spellcheck="false"
+                        value="{{ old('repository_url', $projectIdea->repository_url) }}"
+                        placeholder="https://github.com/usuario/proyecto"
+                        class="field w-full sm:w-96">
+                    <button class="btn-primary">Guardar repositorio</button>
+                    @if ($projectIdea->repository_url)
+                        <a href="{{ $projectIdea->repository_url }}" target="_blank" rel="noopener"
+                            class="btn-ghost">Abrir repositorio ↗</a>
+                    @endif
+                </form>
+                @error('repository_url')<p class="text-sm text-rose-400">{{ $message }}</p>@enderror
+            </section>
+        @endcan
+
+        @can('complete', $projectIdea)
+            @php
+                $checklist = $projectIdea->completionChecklist();
+                $pendingCount = collect($checklist)->where('completed', false)->count();
+            @endphp
+
+            <section class="space-y-3 rounded-2xl border border-accent/20 bg-accent/[0.04] p-5">
+                <div class="flex flex-wrap items-start justify-between gap-2">
+                    <div>
+                        <h3 class="text-sm font-bold text-white">Cerrar proyecto</h3>
+                        <p class="text-xs text-neutral-400">
+                            Al finalizar, el proyecto pasa a <b class="text-accent">Terminado</b> y se publica en la galería.
+                            Solo se habilita cuando se cumplen todos los requisitos.
+                        </p>
+                    </div>
+                    <span class="badge {{ $pendingCount === 0 ? 'badge-accent' : 'badge-amber' }}">
+                        {{ $pendingCount === 0 ? 'Listo para finalizar' : $pendingCount.' pendiente(s)' }}
+                    </span>
+                </div>
+
+                <ul class="grid gap-2 sm:grid-cols-2">
+                    @foreach ($checklist as $item)
+                        <li class="flex items-start gap-2 rounded-xl border border-white/5 bg-white/[0.02] px-3 py-2 text-sm {{ $item['completed'] ? 'text-neutral-300' : 'text-neutral-500' }}">
+                            <span class="mt-0.5 flex h-5 w-5 shrink-0 items-center justify-center rounded-full text-[11px] font-bold {{ $item['completed'] ? 'bg-accent text-ink-950' : 'bg-white/10 text-neutral-400' }}">
+                                {{ $item['completed'] ? '✓' : '!' }}
+                            </span>
+                            <span>
+                                <span class="block font-medium">{{ $item['label'] }}</span>
+                                @unless ($item['completed'])
+                                    <span class="block text-xs">{{ $item['hint'] }}</span>
+                                @endunless
+                            </span>
+                        </li>
+                    @endforeach
+                </ul>
+
+                <form method="POST" action="{{ route('ideas.complete', $projectIdea) }}"
+                    enctype="multipart/form-data" class="space-y-3 border-t border-white/5 pt-3"
+                    onsubmit="return confirm('¿Finalizar el proyecto? Esta acción no se puede deshacer.');">
+                    @csrf
+
+                    <div class="grid gap-3 md:grid-cols-2">
+                        <div class="space-y-1">
+                            <label for="requirements_pdf" class="block text-[11px] font-semibold uppercase tracking-[0.14em] text-neutral-400">
+                                Requerimientos (PDF)
+                            </label>
+                            <input id="requirements_pdf" type="file" name="requirements_pdf" accept="application/pdf"
+                                class="field file:mr-3 file:rounded-lg file:border-0 file:bg-accent/15 file:px-3 file:py-1.5 file:text-xs file:font-semibold file:text-accent">
+                            <p class="text-xs text-neutral-500">
+                                @if ($projectIdea->requirements_pdf_path)
+                                    Ya hay un documento cargado. Subí uno nuevo solo si querés reemplazarlo.
+                                @else
+                                    Adjuntá el documento final de requerimientos.
+                                @endif
+                            </p>
+                            @error('requirements_pdf')<p class="text-sm text-rose-400">{{ $message }}</p>@enderror
+                        </div>
+
+                        <div class="space-y-1">
+                            <label for="tests_pdf" class="block text-[11px] font-semibold uppercase tracking-[0.14em] text-neutral-400">
+                                Pruebas (PDF)
+                            </label>
+                            <input id="tests_pdf" type="file" name="tests_pdf" accept="application/pdf"
+                                class="field file:mr-3 file:rounded-lg file:border-0 file:bg-accent/15 file:px-3 file:py-1.5 file:text-xs file:font-semibold file:text-accent">
+                            <p class="text-xs text-neutral-500">
+                                @if ($projectIdea->tests_pdf_path)
+                                    Ya hay un documento cargado. Subí uno nuevo solo si querés reemplazarlo.
+                                @else
+                                    Adjuntá el informe de pruebas realizadas.
+                                @endif
+                            </p>
+                            @error('tests_pdf')<p class="text-sm text-rose-400">{{ $message }}</p>@enderror
+                        </div>
+
+                        <div class="space-y-1 md:col-span-2">
+                            <label for="final_image" class="block text-[11px] font-semibold uppercase tracking-[0.14em] text-neutral-400">
+                                Imagen del sistema terminado
+                            </label>
+                            <input id="final_image" type="file" name="final_image" accept="image/*"
+                                class="field file:mr-3 file:rounded-lg file:border-0 file:bg-accent/15 file:px-3 file:py-1.5 file:text-xs file:font-semibold file:text-accent">
+                            <p class="text-xs text-neutral-500">
+                                @if ($projectIdea->final_image_path)
+                                    Ya hay una imagen cargada. Subí una nueva solo si querés reemplazarla.
+                                @else
+                                    JPG, PNG o WEBP · máx. 5 MB.
+                                @endif
+                            </p>
+                            @error('final_image')<p class="text-sm text-rose-400">{{ $message }}</p>@enderror
+                        </div>
+                    </div>
+
+                    @error('completion')<p class="text-sm text-rose-400">{{ $message }}</p>@enderror
+
+                    <button class="btn-primary">
+                        Finalizar proyecto
+                    </button>
+                    @if ($pendingCount > 0)
+                        <p class="text-xs text-neutral-500">
+                            Los requisitos marcados con «!» deben completarse antes de finalizar. Si estás subiendo los archivos ahora, se validan al enviar el formulario.
+                        </p>
+                    @endif
+                </form>
+            </section>
+        @endcan
+
         @can('update', $projectIdea)
             @php
                 $openPanel = match (session('status')) {

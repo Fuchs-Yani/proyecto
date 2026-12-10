@@ -7,6 +7,7 @@ use App\Models\ProjectRequirement;
 use App\Models\ProjectUpdate;
 use App\Models\User;
 use Database\Seeders\DemoDataSeeder;
+use Database\Seeders\ExtendedDemoSeeder;
 use Illuminate\Support\Facades\DB;
 use Illuminate\Support\Facades\Storage;
 use Spatie\Permission\Models\Role;
@@ -148,12 +149,48 @@ test('el database seeder carga todo el escenario demo con un solo comando', func
 
     expect(User::where('email', 'profesor@test.com')->exists())->toBeTrue()
         ->and(User::where('email', 'estudiante@test.com')->exists())->toBeTrue()
-        ->and(ProjectIdea::count())->toBe(9)
-        ->and(Assignment::count())->toBe(11)
-        ->and(ProjectUpdate::count())->toBe(20)
+        ->and(User::where('email', 'martina.lopez@test.com')->exists())->toBeTrue()
+        ->and(User::role('student')->count())->toBe(42)
+        ->and(ProjectIdea::count())->toBe(33)
+        ->and(ProjectIdea::where('status', 'in_development')->count())->toBe(14)
+        ->and(ProjectIdea::where('status', 'completed')->count())->toBe(10)
+        ->and(Assignment::count())->toBe(45)
+        ->and(ProjectUpdate::count())->toBe(83)
         ->and(ProjectQuestion::count())->toBe(7)
-        ->and(ProjectRequirement::count())->toBe(5)
+        ->and(ProjectRequirement::count())->toBe(26)
         ->and(Role::count())->toBe(4);
+});
+
+test('los proyectos terminados ampliados incluyen repositorio, imagen y PDFs válidos', function () {
+    Storage::fake('public');
+
+    $this->seed();
+
+    $completed = ProjectIdea::where('status', 'completed')->get();
+
+    expect($completed)->toHaveCount(10);
+
+    foreach ($completed as $project) {
+        $checklist = collect($project->completionChecklist());
+
+        expect($project->repository_url)->not->toBeNull()
+            ->and($project->completed_at)->not->toBeNull()
+            ->and($project->final_image_path)->not->toBeNull()
+            ->and($project->requirements_pdf_path)->not->toBeNull()
+            ->and($project->tests_pdf_path)->not->toBeNull()
+            ->and($checklist->every(fn (array $item): bool => $item['completed']))->toBeTrue()
+            ->and($project->testingStageApproved())->toBeTrue()
+            ->and($project->assignments()->where('status', Assignment::STATUS_COMPLETED)->exists())->toBeTrue()
+            ->and(Storage::disk('public')->exists($project->final_image_path))->toBeTrue()
+            ->and(Storage::disk('public')->exists($project->requirements_pdf_path))->toBeTrue()
+            ->and(Storage::disk('public')->exists($project->tests_pdf_path))->toBeTrue();
+
+        $this->get(route('completed.show', $project))
+            ->assertOk()
+            ->assertSee($project->final_image_path, false)
+            ->assertSee($project->requirements_pdf_path, false)
+            ->assertSee($project->tests_pdf_path, false);
+    }
 });
 
 test('el escenario demo se puede volver a ejecutar sin duplicar datos', function () {
@@ -182,4 +219,34 @@ test('el escenario demo se puede volver a ejecutar sin duplicar datos', function
     ])->toBe($counts)
         ->and(ProjectUpdate::where('stage', 'entrega')->count())->toBe(2)
         ->and(ProjectIdea::count())->toBe(9);
+});
+
+test('el escenario ampliado se puede volver a ejecutar sin duplicar datos', function () {
+    Storage::fake('public');
+
+    $this->seed(ExtendedDemoSeeder::class);
+
+    $counts = [
+        User::role('student')->count(),
+        User::role('beneficiario')->count(),
+        ProjectIdea::count(),
+        Assignment::count(),
+        ProjectUpdate::count(),
+        ProjectRequirement::count(),
+    ];
+
+    $this->seed(ExtendedDemoSeeder::class);
+
+    expect([
+        User::role('student')->count(),
+        User::role('beneficiario')->count(),
+        ProjectIdea::count(),
+        Assignment::count(),
+        ProjectUpdate::count(),
+        ProjectRequirement::count(),
+    ])->toBe($counts)
+        ->and(User::role('student')->count())->toBe(34)
+        ->and(ProjectIdea::count())->toBe(24)
+        ->and(ProjectIdea::where('status', 'in_development')->count())->toBe(12)
+        ->and(ProjectIdea::where('status', 'completed')->count())->toBe(8);
 });

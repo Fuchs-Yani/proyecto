@@ -13,6 +13,9 @@
                     <x-nav-link :href="route('ideas.index')" :active="request()->routeIs('ideas.index', 'ideas.show', 'ideas.create')">
                         {{ auth()->check() ? 'Ideas' : 'Proyectos' }}
                     </x-nav-link>
+                    <x-nav-link :href="route('completed.index')" :active="request()->routeIs('completed.*')">
+                        Proyectos terminados
+                    </x-nav-link>
                     @auth
                         @role('beneficiario')
                         <x-nav-link :href="route('ideas.mine')" :active="request()->routeIs('ideas.mine')">Mis ideas</x-nav-link>
@@ -63,7 +66,10 @@
                 <x-responsive-nav-link :href="route('dashboard')" :active="request()->routeIs('dashboard')">Panel</x-responsive-nav-link>
             @endauth
             <x-responsive-nav-link :href="route('ideas.index')" :active="request()->routeIs('ideas.index', 'ideas.show', 'ideas.create')">
-                {{ auth()->check() ? 'Ideas' : 'Proyectos terminados' }}
+                {{ auth()->check() ? 'Ideas' : 'Proyectos' }}
+            </x-responsive-nav-link>
+            <x-responsive-nav-link :href="route('completed.index')" :active="request()->routeIs('completed.*')">
+                Proyectos terminados
             </x-responsive-nav-link>
             @auth
                 <x-responsive-nav-link :href="route('notifications.index')" :active="request()->routeIs('notifications.*')">

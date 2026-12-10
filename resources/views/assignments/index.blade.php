@@ -70,6 +70,9 @@
                                 @endcan
                             @endif
                         @endhasanyrole
+                        @can('complete', $a->projectIdea)
+                            <a href="{{ route('ideas.show', $a->projectIdea) }}" class="btn-ghost px-3 py-1.5">Finalizar proyecto</a>
+                        @endcan
                         @can('delete', $a)
                             <form method="POST" action="{{ route('assignments.destroy', $a) }}">@csrf @method('DELETE')<button class="text-coral underline underline-offset-2 hover:text-rose-300">Eliminar</button></form>
                         @endcan

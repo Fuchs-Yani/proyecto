@@ -20,6 +20,7 @@ class DatabaseSeeder extends Seeder
     {
         $this->call(RolesAndPermissionsSeeder::class);
         $this->call(DemoDataSeeder::class);
+        $this->call(ExtendedDemoSeeder::class);
 
         $this->command?->info('Base de datos lista con el escenario demo completo.');
     }
