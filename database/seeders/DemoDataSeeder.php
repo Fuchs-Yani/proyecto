@@ -73,6 +73,7 @@ class DemoDataSeeder extends Seeder
 
         $this->seedUsers();
         $this->seedProjects();
+        $this->seedProfessorIdeas();
         $this->resetDemoActivity();
         $this->seedAssignments();
         $this->seedAnalysis();
@@ -266,6 +267,52 @@ class DemoDataSeeder extends Seeder
             if ($data['status'] === 'completed') {
                 $this->seedCompletedDeliverables($idea, $data);
             }
+        }
+    }
+
+    /**
+     * Ideas de demostración publicadas por profesores. Se mantienen aparte
+     * de las ideas de beneficiarios para respetar quién debe aprobar sus
+     * requerimientos.
+     */
+    private function seedProfessorIdeas(): void
+    {
+        $ideas = [
+            [
+                'organizer' => $this->professor,
+                'title' => 'Sistema de reservas de espacios institucionales',
+                'description' => 'Desarrollar un sistema web para consultar la disponibilidad de aulas y espacios comunes, solicitar reservas por fecha y horario, y permitir que el personal responsable las apruebe o rechace. Debe mostrar el estado de cada solicitud y evitar reservas superpuestas.',
+            ],
+            [
+                'organizer' => $this->professor,
+                'title' => 'Plataforma de seguimiento de prácticas profesionales',
+                'description' => 'Crear una plataforma para registrar las prácticas profesionales de los estudiantes, cargar actividades y horas realizadas, adjuntar evidencias, y facilitar el seguimiento y las devoluciones de los docentes responsables.',
+            ],
+            [
+                'organizer' => User::where('email', 'ricardo.salas@test.com')->firstOrFail(),
+                'title' => 'Gestión de biblioteca y préstamos',
+                'description' => 'Implementar un sistema para administrar el catálogo de libros, consultar ejemplares disponibles, registrar préstamos y devoluciones, y llevar un historial sencillo por estudiante. El personal debe poder actualizar existencias y ver los préstamos vencidos.',
+            ],
+        ];
+
+        foreach ($ideas as $idea) {
+            ProjectIdea::updateOrCreate(
+                [
+                    'organizer_id' => $idea['organizer']->id,
+                    'title' => $idea['title'],
+                ],
+                [
+                    'description' => $idea['description'],
+                    'status' => 'available',
+                    'max_students' => null,
+                    'started_early' => false,
+                    'cancellation_reason' => null,
+                    'cancelled_at' => null,
+                    'completed_at' => null,
+                    'completed_by' => null,
+                    'repository_url' => null,
+                ],
+            );
         }
     }
 
@@ -875,27 +922,29 @@ class DemoDataSeeder extends Seeder
 
         // Notificaciones de la fase de análisis: respuestas del beneficiario y
         // listas de requerimientos que ya quedaron aprobadas.
-        ProjectQuestion::query()
+        $answeredQuestions = ProjectQuestion::query()
             ->whereNotNull('answered_at')
             ->with('projectIdea')
-            ->get()
-            ->each(function (ProjectQuestion $question): void {
-                $question->projectIdea?->teamMembers()->each(
-                    fn (User $student) => $student->notify(new ProjectQuestionAnswered($question)),
-                );
-            });
+            ->get();
 
-        ProjectRequirement::query()
+        foreach ($answeredQuestions as $question) {
+            foreach ($question->projectIdea?->teamMembers() ?? [] as $student) {
+                $student->notify(new ProjectQuestionAnswered($question));
+            }
+        }
+
+        $approvedRequirements = ProjectRequirement::query()
             ->where('status', ProjectRequirement::STATUS_APPROVED)
             ->with('projectIdea')
-            ->get()
-            ->each(function (ProjectRequirement $requirement): void {
-                $idea = $requirement->projectIdea;
+            ->get();
 
-                $idea?->teamMembers()->each(
-                    fn (User $student) => $student->notify(new ProjectRequirementApproved($idea)),
-                );
-            });
+        foreach ($approvedRequirements as $requirement) {
+            $idea = $requirement->projectIdea;
+
+            foreach ($idea?->teamMembers() ?? [] as $student) {
+                $student->notify(new ProjectRequirementApproved($idea));
+            }
+        }
     }
 
     private function seedAttachments(ProjectIdea $idea, string $accent): void

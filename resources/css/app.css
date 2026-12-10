@@ -20,6 +20,13 @@
     --color-aqua: #35e6ff;
     --color-violet: #8b5cf6;
     --color-coral: #ff6b57;
+
+    /* Tipografía más cómoda para leer en pantallas de escritorio y móviles. */
+    --text-xs: 0.8125rem;
+    --text-sm: 0.9375rem;
+    --text-base: 1.0625rem;
+    --text-lg: 1.1875rem;
+    --text-xl: 1.3125rem;
 }
 
 /*
@@ -82,8 +89,8 @@
         border: 1px solid rgba(255, 255, 255, 0.1);
         background-color: #121418;
         padding: 0.65rem 0.9rem;
-        font-size: 0.875rem;
-        line-height: 1.5;
+        font-size: 1rem;
+        line-height: 1.55;
         color: #f3f4f6;
         box-shadow: none;
     }
@@ -116,7 +123,7 @@
         border: 1px solid transparent;
         background-color: var(--color-accent);
         padding: 0.65rem 1.1rem;
-        font-size: 0.875rem;
+        font-size: 1rem;
         font-weight: 700;
         color: #101114;
         transition: background-color 150ms ease, transform 150ms ease;
@@ -140,7 +147,7 @@
         border: 1px solid rgba(255, 255, 255, 0.12);
         background-color: transparent;
         padding: 0.6rem 1.05rem;
-        font-size: 0.875rem;
+        font-size: 1rem;
         font-weight: 600;
         color: #d4d4d8;
         transition: background-color 150ms ease, border-color 150ms ease, color 150ms ease;
@@ -166,7 +173,7 @@
         border: 1px solid rgba(255, 107, 87, 0.35);
         background-color: rgba(255, 107, 87, 0.08);
         padding: 0.6rem 1.05rem;
-        font-size: 0.875rem;
+        font-size: 1rem;
         font-weight: 600;
         color: #ff9c8d;
         transition: background-color 150ms ease, border-color 150ms ease;
@@ -185,7 +192,7 @@
         border: 1px solid rgba(255, 255, 255, 0.1);
         background-color: rgba(255, 255, 255, 0.04);
         padding: 0.2rem 0.65rem;
-        font-size: 0.7rem;
+        font-size: 0.8rem;
         font-weight: 600;
         letter-spacing: 0.02em;
         color: #d4d4d8;
@@ -217,7 +224,7 @@
     }
 
     .eyebrow {
-        font-size: 0.68rem;
+        font-size: 0.78rem;
         font-weight: 700;
         letter-spacing: 0.16em;
         text-transform: uppercase;
@@ -227,7 +234,7 @@
     .table-dark {
         width: 100%;
         border-collapse: collapse;
-        font-size: 0.875rem;
+        font-size: 0.9375rem;
     }
 
     .table-dark thead {
@@ -237,7 +244,7 @@
     .table-dark thead th {
         padding: 0.7rem 1rem;
         text-align: left;
-        font-size: 0.68rem;
+        font-size: 0.78rem;
         font-weight: 700;
         letter-spacing: 0.12em;
         text-transform: uppercase;
@@ -264,7 +271,7 @@
     }
 
     .heading {
-        font-size: 1.35rem;
+        font-size: 1.55rem;
         font-weight: 700;
         letter-spacing: -0.02em;
         color: #ffffff;
@@ -272,7 +279,7 @@
 
     .subheading {
         margin-top: 0.15rem;
-        font-size: 0.875rem;
+        font-size: 1rem;
         color: #8b8f98;
     }
 
@@ -304,7 +311,7 @@ nav[role='navigation'] {
     align-items: center;
     justify-content: space-between;
     gap: 1rem;
-    font-size: 0.8rem;
+    font-size: 0.9rem;
     color: #8b8f98;
 }
 
@@ -341,4 +348,14 @@ nav[role='navigation'] span[aria-disabled='true'] > span {
 nav[role='navigation'] svg {
     width: 1rem;
     height: 1rem;
+}
+
+@layer utilities {
+    .text-\[10px\] {
+        font-size: 0.75rem;
+    }
+
+    .text-\[11px\] {
+        font-size: 0.8125rem;
+    }
 }
