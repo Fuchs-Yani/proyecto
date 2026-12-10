@@ -57,7 +57,7 @@ class ExtendedDemoSeeder extends Seeder
         $this->seedRequirements();
         $this->seedUpdates();
 
-        $this->command?->info('Datos ampliados: 34 alumnos, 4 beneficiarios y 24 proyectos en distintos estados.');
+        $this->command?->info('Datos ampliados: 34 alumnos, 24 beneficiarios y 24 proyectos en distintos estados.');
     }
 
     private function seedStudents(): void
@@ -125,19 +125,30 @@ class ExtendedDemoSeeder extends Seeder
         ];
 
         foreach ($beneficiaries as $beneficiary) {
-            $user = User::updateOrCreate(
-                ['email' => $beneficiary['email']],
-                [
-                    'name' => $beneficiary['name'],
-                    'password' => Hash::make('password123'),
-                    'institution_name' => $beneficiary['name'],
-                ],
-            );
+            // Conserva las cuentas de versiones anteriores para poder
+            // encontrar y reasignar sus proyectos durante la actualización.
+            $user = User::where('email', $beneficiary['email'])->first();
 
-            $user->syncRoles(['beneficiario']);
-
-            $this->beneficiaries[$beneficiary['key']] = $user;
+            if ($user !== null) {
+                $this->beneficiaries[$beneficiary['key']] = $user;
+            }
         }
+    }
+
+    private function beneficiaryForProject(string $projectKey, string $title): User
+    {
+        $user = User::updateOrCreate(
+            ['email' => 'idea.'.str($projectKey)->slug().'@demo.com'],
+            [
+                'name' => 'Beneficiario de '.$title,
+                'password' => Hash::make('password123'),
+                'institution_name' => 'Organización de '.$title,
+            ],
+        );
+
+        $user->syncRoles(['beneficiario']);
+
+        return $user;
     }
 
     private function seedProjects(): void
@@ -352,26 +363,39 @@ class ExtendedDemoSeeder extends Seeder
             ],
         ];
 
+        $legacyOrganizerIds = collect($this->beneficiaries)
+            ->map(fn (User $beneficiary): int => $beneficiary->id)
+            ->all();
+
         foreach ($projects as $key => $data) {
-            $idea = ProjectIdea::updateOrCreate(
-                [
-                    'organizer_id' => $this->beneficiaries[$data['organizer']]->id,
-                    'title' => $data['title'],
-                ],
-                [
-                    'description' => $data['description'],
-                    'status' => $data['status'],
-                    'max_students' => $data['max_students'],
-                    'started_early' => (bool) ($data['started_early'] ?? false),
-                    'cancellation_reason' => $data['cancellation_reason'] ?? null,
-                    'cancelled_at' => isset($data['cancelled_days']) ? now()->subDays($data['cancelled_days']) : null,
-                    'completed_at' => isset($data['completed_days']) ? now()->subDays($data['completed_days']) : null,
-                    'completed_by' => $data['status'] === 'completed' ? $this->professor->id : null,
-                    'repository_url' => ($data['repository'] ?? ($data['status'] === 'completed'))
-                        ? 'https://github.com/ideaton-demo/'.str($data['title'])->slug()
-                        : null,
-                ],
-            );
+            $beneficiary = $this->beneficiaryForProject($key, $data['title']);
+            $organizerIds = [...$legacyOrganizerIds, $beneficiary->id];
+            $idea = ProjectIdea::query()
+                ->where('title', $data['title'])
+                ->whereIn('organizer_id', $organizerIds)
+                ->first();
+
+            $attributes = [
+                'organizer_id' => $beneficiary->id,
+                'title' => $data['title'],
+                'description' => $data['description'],
+                'status' => $data['status'],
+                'max_students' => $data['max_students'],
+                'started_early' => (bool) ($data['started_early'] ?? false),
+                'cancellation_reason' => $data['cancellation_reason'] ?? null,
+                'cancelled_at' => isset($data['cancelled_days']) ? now()->subDays($data['cancelled_days']) : null,
+                'completed_at' => isset($data['completed_days']) ? now()->subDays($data['completed_days']) : null,
+                'completed_by' => $data['status'] === 'completed' ? $this->professor->id : null,
+                'repository_url' => ($data['repository'] ?? ($data['status'] === 'completed'))
+                    ? 'https://github.com/ideaton-demo/'.str($data['title'])->slug()
+                    : null,
+            ];
+
+            if ($idea === null) {
+                $idea = ProjectIdea::create($attributes);
+            } else {
+                $idea->update($attributes);
+            }
 
             // Recrea la actividad para que el seeder sea idempotente.
             $idea->assignments()->with('updates.images')->get()->each(

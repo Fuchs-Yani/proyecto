@@ -17,6 +17,8 @@ La forma rápida es usar el script de Composer, que instala dependencias, crea e
 composer setup
 ```
 
+Este comando instala las dependencias, prepara `.env`, genera la clave, crea las tablas y carga **todos** los datos demo. Antes, configurá en `.env` el acceso a MySQL y asegurate de que la base de datos exista.
+
 O paso a paso:
 
 ```bash
@@ -29,9 +31,9 @@ pnpm install
 pnpm build
 ```
 
-> `php artisan migrate --seed` ejecuta `DatabaseSeeder`, que carga roles, permisos, cuentas de los cuatro roles, proyectos en todos los estados, postulaciones, avances, adjuntos y notificaciones.
+> `php artisan migrate --seed` ejecuta `DatabaseSeeder`, que encadena los seeders base y ampliados. No necesitás ejecutar cada archivo por separado.
 
-Para volver a dejar el escenario demo como recién instalado:
+Si las tablas ya existen y solo querés cargar o actualizar todos los datos demo con un comando:
 
 ```bash
 php artisan db:seed
@@ -58,16 +60,16 @@ Cuando un beneficiario publica una idea nueva, todos los profesores reciben una 
 
 ## Qué incluye el escenario demo
 
-- **9 proyectos** en todos los estados:
+- **33 proyectos** en total: 9 del escenario base y 24 del escenario ampliado, en todos los estados:
   - disponibles con cupo libre, con cupo completo y pendientes de revisión;
   - en desarrollo (incluido uno iniciado antes de completar el cupo);
   - terminados (con las 5 etapas aprobadas);
   - cancelado con motivo.
-- **11 postulaciones** en todos los estados: postulado, aceptado, en progreso, completado, rechazado y abandonado.
-- **20 avances** repartidos entre Análisis, Diseño, Desarrollo, Pruebas y Entrega, con avances aprobados, pendientes de revisión y rechazados.
-- **7 mensajes de preguntas** del equipo al beneficiario, cada uno con varias preguntas numeradas, y **5 listas de requerimientos**:
+- El escenario base incluye **11 postulaciones** en todos los estados y **20 avances** entre Análisis, Diseño, Desarrollo, Pruebas y Entrega.
+- También incluye **7 mensajes de preguntas** del equipo al beneficiario, cada uno con varias preguntas numeradas, y **5 listas de requerimientos**:
   - 4 aprobadas por el beneficiario y el profesor (proyectos en desarrollo y terminados);
   - 1 pendiente de aprobación del profesor (animalitos), para mostrar el bloqueo del inicio.
+- El escenario ampliado agrega **24 beneficiarios**, uno exclusivo para cada uno de sus 24 proyectos.
 - Adjuntos PDF/PNG, imágenes de evidencia en avances y notificaciones para alumnos, beneficiarios y profesores, incluidas las de nuevas ideas publicadas, preguntas, respuestas y aprobación de requerimientos.
 - El proyecto **“Sistema web para mostrar animalitos en adopción”** tiene 1 aceptado y 1 pendiente con el cupo completo y los requerimientos pendientes de aprobación del profesor, ideal para probar el bloqueo y el cartel de inicio del proyecto.
 
@@ -103,26 +105,6 @@ Contraseña para todas: `password123`.
 > Estas cuentas son solo para pruebas. Antes de publicar el proyecto, eliminarlas y crear las cuentas reales con `php artisan app:create-admin`.
 >
 > `estudiante@test.com` es una cuenta limpia para probar postulaciones desde cero. Para ver notificaciones y actividad de la fase de análisis, usá `juan.perez@test.com` o `profesor@test.com`.
-
-## Seeders individuales (opcional)
-
-Cada seeder se puede ejecutar por separado:
-
-```bash
-php artisan db:seed --class=DemoDataSeeder
-php artisan db:seed --class=TestAccountsSeeder
-php artisan db:seed --class=StudentAccountsSeeder
-php artisan db:seed --class=ProfessorAccountSeeder
-php artisan db:seed --class=BeneficiaryProjectsSeeder
-php artisan db:seed --class=RolesAndPermissionsSeeder
-```
-
-- **`RolesAndPermissionsSeeder`**: solo roles y permisos.
-- **`TestAccountsSeeder`**: admin, profesor, alumno y beneficiario base.
-- **`StudentAccountsSeeder`**: 7 alumnos adicionales.
-- **`ProfessorAccountSeeder`**: profesor adicional.
-- **`BeneficiaryProjectsSeeder`**: beneficiarios con sus ideas y adjuntos.
-- **`DemoDataSeeder`**: todo el escenario completo. `DatabaseSeeder` lo ejecuta automáticamente.
 
 ## Roles
 

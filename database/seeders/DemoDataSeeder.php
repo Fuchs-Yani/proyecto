@@ -875,7 +875,8 @@ class DemoDataSeeder extends Seeder
 
         // Notificaciones de la fase de análisis: respuestas del beneficiario y
         // listas de requerimientos que ya quedaron aprobadas.
-        ProjectQuestion::whereNotNull('answered_at')
+        ProjectQuestion::query()
+            ->whereNotNull('answered_at')
             ->with('projectIdea')
             ->get()
             ->each(function (ProjectQuestion $question): void {
@@ -884,7 +885,8 @@ class DemoDataSeeder extends Seeder
                 );
             });
 
-        ProjectRequirement::where('status', ProjectRequirement::STATUS_APPROVED)
+        ProjectRequirement::query()
+            ->where('status', ProjectRequirement::STATUS_APPROVED)
             ->with('projectIdea')
             ->get()
             ->each(function (ProjectRequirement $requirement): void {

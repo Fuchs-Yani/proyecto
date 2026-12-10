@@ -7,14 +7,12 @@ use Illuminate\Database\Seeder;
 class DatabaseSeeder extends Seeder
 {
     /**
-     * Carga el escenario completo de demostración con un solo comando:
-     * roles y permisos, cuentas de los cuatro roles, proyectos en todos los
-     * estados, postulaciones, avances, adjuntos y notificaciones.
+     * Orquesta todos los seeders necesarios para cargar el escenario completo
+     * de demostración con un solo comando, incluidos los datos base y ampliados.
      *
      * Uso:
-     * php artisan db:seed
-     * php artisan migrate --seed        (en una base nueva)
-     * php artisan migrate:fresh --seed  (borra y recrea todo)
+     * php artisan migrate --seed (primera carga: crea tablas y carga datos)
+     * php artisan db:seed        (base ya migrada)
      */
     public function run(): void
     {
