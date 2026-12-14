@@ -17,7 +17,7 @@
         <form method="GET" action="{{ route('professor.students') }}" class="mb-3 flex flex-wrap items-center gap-2">
             <input type="search" name="search" value="{{ request('search') }}" spellcheck="false"
                 placeholder="Buscar por nombre o email…"
-                class="field w-full sm:w-80" />
+                class="field w-full sm:w-96" />
             <select name="year" class="field w-full sm:w-44" aria-label="Filtrar por año de carrera" onchange="this.form.submit()">
                 <option value="">Todos los años</option>
                 @foreach ($yearLabels as $value => $label)
@@ -44,7 +44,7 @@
             </p>
         @endif
 
-        <div class="overflow-hidden rounded-2xl border border-white/5 bg-ink-850">
+        <div class="overflow-hidden rounded-2xl border border-neutral-200 bg-ink-850">
             <div class="overflow-x-auto">
                 <table class="table-dark">
                     <thead>
@@ -61,7 +61,7 @@
                                 <td class="font-medium">
                                     <div class="flex items-center gap-2">
                                         <x-avatar :user="$student" size="h-7 w-7" />
-                                        <span class="text-neutral-100">{{ $student->name }}</span>
+                                        <span class="text-neutral-900">{{ $student->name }}</span>
                                     </div>
                                 </td>
                                 <td>{{ $student->email }}</td>

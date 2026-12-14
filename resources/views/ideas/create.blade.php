@@ -45,21 +45,21 @@
                 @foreach ($errors->getMessages() as $key => $messages)
                     @if (str_starts_with($key, 'attachments'))
                         @foreach ($messages as $message)
-                            <p class="mt-1 text-sm text-rose-400">{{ $message }}</p>
+                            <p class="mt-1 text-sm text-rose-600">{{ $message }}</p>
                         @endforeach
                     @endif
                 @endforeach
             </div>
 
-            <p class="rounded-xl border border-white/5 bg-white/[0.02] p-3 text-xs text-neutral-500">
+            <p class="rounded-xl border border-neutral-200 bg-neutral-50 p-3 text-xs text-neutral-500">
                 @if (auth()->user()->hasRole('profesor'))
-                    La idea se publicará como <b class="text-neutral-200">Disponible</b>. Como profesor, vos vas a revisar y aprobar los requerimientos del sistema.
+                    La idea se publicará como <b class="text-neutral-800">Disponible</b>. Como profesor, vos vas a revisar y aprobar los requerimientos del sistema.
                 @else
-                La idea se publicará como <b class="text-neutral-200">Disponible</b> para que los estudiantes puedan postularse. Recordá que se permite <b class="text-neutral-200">una idea por beneficiario</b>.
+                La idea se publicará como <b class="text-neutral-800">Disponible</b> para que los estudiantes puedan postularse. Recordá que se permite <b class="text-neutral-800">una idea por beneficiario</b>.
                 @endif
             </p>
 
-            <div class="flex items-center justify-end gap-2 border-t border-white/5 pt-4">
+            <div class="flex items-center justify-end gap-2 border-t border-neutral-200 pt-4">
                 <a href="{{ route('ideas.index') }}" class="btn-ghost">Cancelar</a>
                 <button class="btn-primary">Publicar idea</button>
             </div>

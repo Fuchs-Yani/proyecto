@@ -19,7 +19,7 @@ test('el escenario demo cubre todos los estados del sistema', function () {
 
     expect(User::role('student')->where('career_year', 2)->count())->toBe(4)
         ->and(User::role('student')->where('career_year', 3)->count())->toBe(4)
-        ->and(ProjectIdea::where('status', 'available')->count())->toBe(4)
+        ->and(ProjectIdea::where('status', 'available')->count())->toBe(7)
         ->and(ProjectIdea::where('status', 'in_development')->count())->toBe(2)
         ->and(ProjectIdea::where('status', 'completed')->count())->toBe(2)
         ->and(ProjectIdea::where('status', 'cancelled')->count())->toBe(1);
@@ -151,7 +151,7 @@ test('el database seeder carga todo el escenario demo con un solo comando', func
         ->and(User::where('email', 'estudiante@test.com')->exists())->toBeTrue()
         ->and(User::where('email', 'martina.lopez@test.com')->exists())->toBeTrue()
         ->and(User::role('student')->count())->toBe(42)
-        ->and(ProjectIdea::count())->toBe(33)
+        ->and(ProjectIdea::count())->toBe(36)
         ->and(ProjectIdea::where('status', 'in_development')->count())->toBe(14)
         ->and(ProjectIdea::where('status', 'completed')->count())->toBe(10)
         ->and(Assignment::count())->toBe(45)
@@ -218,7 +218,7 @@ test('el escenario demo se puede volver a ejecutar sin duplicar datos', function
         DB::table('notifications')->count(),
     ])->toBe($counts)
         ->and(ProjectUpdate::where('stage', 'entrega')->count())->toBe(2)
-        ->and(ProjectIdea::count())->toBe(9);
+        ->and(ProjectIdea::count())->toBe(12);
 });
 
 test('el escenario ampliado se puede volver a ejecutar sin duplicar datos', function () {

@@ -27,7 +27,7 @@
 <section id="analisis" class="panel space-y-5 p-5">
     <div class="flex flex-wrap items-start justify-between gap-2">
         <div>
-            <h3 class="text-sm font-bold text-white">Análisis y requerimientos</h3>
+            <h3 class="text-sm font-bold text-neutral-900">Análisis y requerimientos</h3>
             <p class="mt-1 max-w-2xl text-xs text-neutral-500">
                 El equipo aceptado consulta sobre el sistema, redacta los requerimientos y los envía.
                 {{ $beneficiaryApprovalRequired ? 'El beneficiario y el profesor deben aprobarlos antes de iniciar.' : 'Como esta idea fue publicada por un profesor, basta su aprobación para iniciar.' }}
@@ -40,15 +40,15 @@
 
     <div class="grid gap-2 text-xs sm:grid-cols-2 lg:grid-cols-4">
         <div class="panel-muted p-3">
-            <p class="font-semibold text-neutral-200">1. Preguntas</p>
+            <p class="font-semibold text-neutral-800">1. Preguntas</p>
             <p class="mt-0.5 text-neutral-500">{{ $answeredQuestions->count() }} de {{ $questions->count() }} consultas respondidas</p>
         </div>
         <div class="panel-muted p-3">
-            <p class="font-semibold text-neutral-200">2. Requerimientos</p>
+            <p class="font-semibold text-neutral-800">2. Requerimientos</p>
             <p class="mt-0.5 text-neutral-500">{{ $requirement ? $requirementLabel : 'Sin redactar' }}</p>
         </div>
         <div class="panel-muted p-3">
-            <p class="font-semibold text-neutral-200">3. Aprobaciones</p>
+            <p class="font-semibold text-neutral-800">3. Aprobaciones</p>
             <p class="mt-0.5 text-neutral-500">
                 @if ($beneficiaryApprovalRequired)
                     {{ $requirement?->hasBeneficiaryApproval() ? 'Beneficiario ✓' : 'Beneficiario pendiente' }} ·
@@ -59,7 +59,7 @@
             </p>
         </div>
         <div class="panel-muted p-3">
-            <p class="font-semibold text-neutral-200">4. Inicio</p>
+            <p class="font-semibold text-neutral-800">4. Inicio</p>
             <p class="mt-0.5 text-neutral-500">
                 {{ $projectIdea->requirementsApproved()
                     ? ($projectIdea->status === 'available' ? 'Habilitado para iniciar' : 'Proyecto iniciado')
@@ -69,10 +69,10 @@
     </div>
 
     {{-- Preguntas del equipo --}}
-    <div class="space-y-3 border-t border-white/5 pt-4">
+    <div class="space-y-3 border-t border-neutral-200 pt-4">
         <div class="flex flex-wrap items-center justify-between gap-2">
             <div>
-                <h4 class="text-sm font-semibold text-white">Preguntas al beneficiario</h4>
+                <h4 class="text-sm font-semibold text-neutral-900">Preguntas al beneficiario</h4>
                 <p class="mt-0.5 max-w-2xl text-xs text-neutral-500">
                     Solo los alumnos aceptados en el equipo pueden preguntar. Podés escribir varias preguntas
                     en un mismo mensaje y el beneficiario las responde todas juntas.
@@ -82,10 +82,10 @@
         </div>
 
         @forelse ($questions as $question)
-            <article class="space-y-2 rounded-xl border border-white/5 bg-white/[0.02] p-4">
+            <article class="space-y-2 rounded-xl border border-neutral-200 bg-neutral-50 p-4">
                 <div class="flex flex-wrap items-center justify-between gap-2 text-xs text-neutral-500">
                     <span>
-                        <span class="font-semibold text-neutral-200">{{ $question->asker->name ?? 'Alumno del equipo' }}</span>
+                        <span class="font-semibold text-neutral-800">{{ $question->asker->name ?? 'Alumno del equipo' }}</span>
                         · {{ $question->created_at?->format('d/m/Y H:i') }}
                     </span>
                     @if ($question->isAnswered())
@@ -95,22 +95,22 @@
                     @endif
                 </div>
 
-                <p class="whitespace-pre-line text-sm text-neutral-200">{{ $question->question }}</p>
+                <p class="whitespace-pre-line text-sm text-neutral-800">{{ $question->question }}</p>
 
                 @if ($question->isAnswered())
-                    <div class="rounded-lg border border-accent/20 bg-accent/5 p-3">
-                        <p class="text-xs font-semibold text-accent">
+                    <div class="rounded-lg border border-amber-300 bg-amber-50 p-3">
+                        <p class="text-xs font-semibold text-amber-700">
                             Respuesta de {{ $question->answerer->name ?? 'el beneficiario' }}
                             @if ($question->answered_at) · {{ $question->answered_at->format('d/m/Y H:i') }} @endif
                         </p>
-                        <p class="mt-1 whitespace-pre-line text-sm text-neutral-300">{{ $question->answer }}</p>
+                        <p class="mt-1 whitespace-pre-line text-sm text-neutral-700">{{ $question->answer }}</p>
                     </div>
                 @else
                     @can('answerQuestion', $projectIdea)
                         <form method="POST" action="{{ route('questions.answer', $question) }}" class="space-y-2">
                             @csrf
                             @method('PATCH')
-                            <label for="answer_{{ $question->id }}" class="block text-[11px] font-semibold uppercase tracking-[0.14em] text-neutral-400">
+                            <label for="answer_{{ $question->id }}" class="block text-[11px] font-semibold uppercase tracking-[0.14em] text-neutral-500">
                                 Respuesta del beneficiario
                             </label>
                             <textarea id="answer_{{ $question->id }}" name="answer" rows="4" required maxlength="8000"
@@ -125,36 +125,36 @@
                         <form method="POST" action="{{ route('questions.destroy', $question) }}">
                             @csrf
                             @method('DELETE')
-                            <button class="text-xs text-coral underline underline-offset-2 hover:text-rose-300">Eliminar consulta</button>
+                            <button class="text-xs text-rose-600 underline underline-offset-2 hover:text-rose-800">Eliminar consulta</button>
                         </form>
                     @endif
                 @endcan
             </article>
         @empty
-            <p class="rounded-xl border border-dashed border-white/10 px-3 py-4 text-center text-sm text-neutral-500">
+            <p class="rounded-xl border border-dashed border-neutral-200 px-3 py-4 text-center text-sm text-neutral-500">
                 Todavía no hay preguntas para el beneficiario.
             </p>
         @endforelse
 
         @can('askQuestion', $projectIdea)
-            <form method="POST" action="{{ route('ideas.questions.store', $projectIdea) }}" class="space-y-2 rounded-xl border border-white/5 bg-white/[0.02] p-4">
+            <form method="POST" action="{{ route('ideas.questions.store', $projectIdea) }}" class="space-y-2 rounded-xl border border-neutral-200 bg-neutral-50 p-4">
                 @csrf
-                <label for="question" class="block text-[11px] font-semibold uppercase tracking-[0.14em] text-neutral-400">Nuevas preguntas para el beneficiario</label>
+                <label for="question" class="block text-[11px] font-semibold uppercase tracking-[0.14em] text-neutral-500">Nuevas preguntas para el beneficiario</label>
                 <textarea id="question" name="question" rows="5" required maxlength="5000"
                     placeholder="Podés escribir varias preguntas en un solo texto. Por ejemplo:&#10;1. ¿Qué datos debe mostrar la ficha de cada animal?&#10;2. ¿Quién actualiza el estado cuando un animal es adoptado?&#10;3. ¿Qué información necesita el formulario de adopción?"
                     class="field">{{ old('question') }}</textarea>
                 <p class="text-xs text-neutral-500">Escribí todas las preguntas que necesites en un mismo mensaje, preferentemente numeradas.</p>
-                @error('question')<p class="text-sm text-rose-400">{{ $message }}</p>@enderror
+                @error('question')<p class="text-sm text-rose-600">{{ $message }}</p>@enderror
                 <button class="btn-primary px-3 py-1.5 text-xs">Enviar preguntas</button>
             </form>
         @endcan
     </div>
 
     {{-- Lista de requerimientos --}}
-    <div class="space-y-3 border-t border-white/5 pt-4">
+    <div class="space-y-3 border-t border-neutral-200 pt-4">
         <div class="flex flex-wrap items-center justify-between gap-2">
             <div>
-                <h4 class="text-sm font-semibold text-white">Lista de requerimientos del sistema</h4>
+                <h4 class="text-sm font-semibold text-neutral-900">Lista de requerimientos del sistema</h4>
                 <p class="mt-0.5 max-w-2xl text-xs text-neutral-500">
                     La redacta el equipo aceptado a partir de las respuestas. Debe aprobarla el beneficiario y el profesor.
                 </p>
@@ -167,8 +167,8 @@
         </div>
 
         @if ($requirement && in_array($requirement->status, [\App\Models\ProjectRequirement::STATUS_PENDING, \App\Models\ProjectRequirement::STATUS_APPROVED], true))
-            <div class="rounded-xl border border-white/5 bg-white/[0.02] p-4">
-                <p class="whitespace-pre-line text-sm text-neutral-200">{{ $requirement->content }}</p>
+            <div class="rounded-xl border border-neutral-200 bg-neutral-50 p-4">
+                <p class="whitespace-pre-line text-sm text-neutral-800">{{ $requirement->content }}</p>
             </div>
         @endif
 
@@ -180,7 +180,7 @@
                     <textarea name="content" rows="8" required maxlength="20000"
                         placeholder="Ej. 1. Registrar animales con ficha y foto. 2. Recibir solicitudes de adopción…"
                         class="field">{{ old('content', $requirement->content ?? '') }}</textarea>
-                    @error('content')<p class="text-sm text-rose-400">{{ $message }}</p>@enderror
+                    @error('content')<p class="text-sm text-rose-600">{{ $message }}</p>@enderror
                     <div class="flex flex-wrap items-center gap-2">
                         <button class="btn-primary px-3 py-1.5 text-xs">
                             {{ $requirement ? 'Guardar borrador' : 'Crear borrador' }}
@@ -200,12 +200,12 @@
 
         @if ($requirement)
             <div class="grid gap-2 sm:grid-cols-2">
-                <div class="rounded-xl border p-3 text-xs {{ ! $beneficiaryApprovalRequired ? 'border-white/5 bg-white/[0.02]' : ($requirement->hasBeneficiaryApproval() ? 'border-accent/25 bg-accent/5' : 'border-white/5 bg-white/[0.02]') }}">
-                    <p class="font-semibold text-neutral-200">Aprobación del beneficiario</p>
+                <div class="rounded-xl border p-3 text-xs {{ ! $beneficiaryApprovalRequired ? 'border-neutral-200 bg-neutral-50' : ($requirement->hasBeneficiaryApproval() ? 'border-amber-300 bg-amber-50' : 'border-neutral-200 bg-neutral-50') }}">
+                    <p class="font-semibold text-neutral-800">Aprobación del beneficiario</p>
                     @if (! $beneficiaryApprovalRequired)
                         <p class="mt-1 text-neutral-500">No corresponde para una idea publicada por un profesor.</p>
                     @elseif ($requirement->hasBeneficiaryApproval())
-                        <p class="mt-1 text-accent">
+                        <p class="mt-1 text-amber-700">
                             Aprobada por {{ $requirement->beneficiaryApprover->name ?? 'el beneficiario' }}
                             · {{ $requirement->beneficiary_approved_at?->format('d/m/Y H:i') }}
                         </p>
@@ -213,10 +213,10 @@
                         <p class="mt-1 text-neutral-500">Pendiente.</p>
                     @endif
                 </div>
-                <div class="rounded-xl border p-3 text-xs {{ $requirement->hasProfessorApproval() ? 'border-accent/25 bg-accent/5' : 'border-white/5 bg-white/[0.02]' }}">
-                    <p class="font-semibold text-neutral-200">Aprobación del profesor</p>
+                <div class="rounded-xl border p-3 text-xs {{ $requirement->hasProfessorApproval() ? 'border-amber-300 bg-amber-50' : 'border-neutral-200 bg-neutral-50' }}">
+                    <p class="font-semibold text-neutral-800">Aprobación del profesor</p>
                     @if ($requirement->hasProfessorApproval())
-                        <p class="mt-1 text-accent">
+                        <p class="mt-1 text-amber-700">
                             Aprobada por {{ $requirement->professorApprover->name ?? 'el profesor' }}
                             · {{ $requirement->professor_approved_at?->format('d/m/Y H:i') }}
                         </p>
@@ -240,7 +240,7 @@
             @endcan
 
             @if ($requirement->isApproved())
-                <p class="rounded-xl border border-accent/25 bg-accent/5 px-4 py-3 text-sm text-accent">
+                <p class="rounded-xl border border-amber-300 bg-amber-50 px-4 py-3 text-sm text-amber-700">
                     {{ $beneficiaryApprovalRequired ? 'Requerimientos aprobados por el beneficiario y el profesor.' : 'Requerimientos aprobados por el profesor.' }}
                     @if ($projectIdea->status === 'available')
                         El profesor ya puede iniciar el proyecto.

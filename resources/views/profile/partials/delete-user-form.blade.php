@@ -1,6 +1,6 @@
 <section class="space-y-4">
     <header>
-        <h3 class="text-base font-bold text-coral">Eliminar cuenta</h3>
+        <h3 class="text-base font-bold text-rose-600">Eliminar cuenta</h3>
         <p class="mt-1 text-sm text-neutral-500">
             Al eliminar tu cuenta se borran tus datos y proyectos. Esta acción no se puede deshacer.
         </p>
@@ -20,7 +20,7 @@
             @csrf
             @method('delete')
 
-            <h2 class="text-lg font-bold text-white">¿Seguro que querés eliminar tu cuenta?</h2>
+            <h2 class="text-lg font-bold text-neutral-900">¿Seguro que querés eliminar tu cuenta?</h2>
 
             <p class="mt-2 text-sm text-neutral-500">
                 Se borrarán todos tus datos de forma permanente. Ingresá tu contraseña para confirmar.

@@ -17,7 +17,7 @@
 <x-flash-toast />
 
 @if ($errors->any())
-    <div class="rounded-xl border border-coral/30 bg-coral/10 p-3 text-sm text-coral">{{ $errors->first() }}</div>
+    <div class="rounded-xl border border-rose-300 bg-rose-50 p-3 text-sm text-rose-600">{{ $errors->first() }}</div>
 @endif
 
 @forelse($ideas as $idea)
@@ -25,7 +25,7 @@
         <div class="flex flex-wrap items-center justify-between gap-3">
             <div class="min-w-0">
                 <div class="flex flex-wrap items-center gap-2">
-                    <a href="{{ route('ideas.show', $idea) }}" class="font-bold text-white hover:text-accent">{{ $idea->title }}</a>
+                    <a href="{{ route('ideas.show', $idea) }}" class="font-bold text-neutral-900 hover:text-amber-700">{{ $idea->title }}</a>
                     <span class="badge {{ $statusBadges[$idea->status] ?? '' }}">{{ $statusLabels[$idea->status] ?? $idea->status }}</span>
                 </div>
                 <p class="mt-1 text-sm text-neutral-500">
@@ -58,14 +58,14 @@
                     </p>
                 @endif
                 @if (auth()->check() && auth()->id() === $idea->organizer_id && $idea->unansweredQuestionsCount() > 0)
-                    <p class="mt-1 text-xs font-semibold text-amber-300">
+                    <p class="mt-1 text-xs font-semibold text-amber-700">
                         💬 {{ $idea->unansweredQuestionsCount() }} {{ $idea->unansweredQuestionsCount() === 1 ? 'consulta sin responder' : 'consultas sin responder' }}
                     </p>
                 @endif
                 @if ($idea->tags->isNotEmpty())
                     <div class="mt-2 flex flex-wrap gap-1.5">
                         @foreach ($idea->tags as $tag)
-                            <a href="{{ route('ideas.index', ['tag' => $tag->id]) }}" class="badge hover:border-accent/40 hover:text-accent">#{{ $tag->name }}</a>
+                            <a href="{{ route('ideas.index', ['tag' => $tag->id]) }}" class="badge hover:border-accent/40 hover:text-amber-700">#{{ $tag->name }}</a>
                         @endforeach
                     </div>
                 @endif
@@ -79,11 +79,11 @@
                             <summary class="btn-ghost cursor-pointer list-none px-3 py-1.5">
                                 {{ $idea->max_students === null ? 'Analizar' : 'Cambiar cupo' }}
                             </summary>
-                            <div class="absolute right-0 z-20 mt-1 w-64 rounded-xl border border-white/10 bg-ink-800 p-3 shadow-xl shadow-black/50">
+                            <div class="absolute right-0 z-20 mt-1 w-64 rounded-xl border border-neutral-200 bg-ink-800 p-3 shadow-xl shadow-neutral-900/10">
                                 <form method="POST" action="{{ route('ideas.quota.update', $idea) }}" class="space-y-2">
                                     @csrf
                                     @method('PATCH')
-                                    <label for="max_students_{{ $idea->id }}" class="block text-[11px] font-semibold uppercase tracking-wide text-neutral-400">
+                                    <label for="max_students_{{ $idea->id }}" class="block text-[11px] font-semibold uppercase tracking-wide text-neutral-500">
                                         Cantidad de alumnos ({{ \App\Models\ProjectIdea::MIN_STUDENTS }} a {{ \App\Models\ProjectIdea::MAX_STUDENTS }})
                                     </label>
                                     <input id="max_students_{{ $idea->id }}" type="number" name="max_students"

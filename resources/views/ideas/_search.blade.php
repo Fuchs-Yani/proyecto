@@ -25,9 +25,9 @@
     <input type="search" name="search" value="{{ request('search') }}"
         placeholder="Buscar por nombre, beneficiario o etiqueta…"
         spellcheck="false"
-        class="field w-full sm:w-72" />
+        class="field w-full sm:w-96" />
 
-    <select name="tag" class="field w-full sm:w-48" onchange="this.form.submit()">
+    <select name="tag" class="field w-full sm:w-52" onchange="this.form.submit()">
         <option value="">Todas las etiquetas</option>
         @foreach (($tags ?? collect()) as $tag)
             <option value="{{ $tag->id }}" @selected((string) request('tag') === (string) $tag->id)>{{ $tag->name }}</option>
@@ -35,14 +35,14 @@
     </select>
 
     @if ($isStaff)
-        <select name="status" class="field w-full sm:w-44" aria-label="Filtrar por estado del proyecto" onchange="this.form.submit()">
+        <select name="status" class="field w-full sm:w-52" aria-label="Filtrar por estado del proyecto" onchange="this.form.submit()">
             <option value="">Todos los estados</option>
             @foreach ($statusOptions as $value => $label)
                 <option value="{{ $value }}" @selected($selectedStatus === $value)>{{ $label }}</option>
             @endforeach
         </select>
 
-        <select name="year" class="field w-full sm:w-40" aria-label="Filtrar por año de publicación" onchange="this.form.submit()">
+        <select name="year" class="field w-full sm:w-44" aria-label="Filtrar por año de publicación" onchange="this.form.submit()">
             <option value="">Todos los años</option>
             @foreach (($years ?? collect()) as $year)
                 <option value="{{ $year }}" @selected($selectedYear === (string) $year)>{{ $year }}</option>

@@ -10,13 +10,13 @@
     $rejected = $update->isRejected();
 @endphp
 
-<article id="avance-{{ $update->id }}" class="space-y-3 rounded-xl border border-white/5 bg-white/[0.02] p-4">
+<article id="avance-{{ $update->id }}" class="space-y-3 rounded-xl border border-neutral-200 bg-neutral-50 p-4">
     <header class="flex flex-wrap items-center justify-between gap-2">
-        <div class="flex flex-wrap items-center gap-2 text-sm text-neutral-400">
+        <div class="flex flex-wrap items-center gap-2 text-sm text-neutral-500">
             @if ($showStudent && $update->student)
                 <x-avatar :user="$update->student" size="h-7 w-7" />
-                <span class="font-semibold text-white">{{ $update->student->name }}</span>
-                <span aria-hidden="true" class="text-neutral-600">·</span>
+                <span class="font-semibold text-neutral-900">{{ $update->student->name }}</span>
+                <span aria-hidden="true" class="text-neutral-500">·</span>
             @endif
             <time datetime="{{ $update->created_at?->toIso8601String() }}">
                 {{ $update->created_at?->format('d/m/Y H:i') }}
@@ -36,13 +36,13 @@
         </div>
     </header>
 
-    <p class="whitespace-pre-line text-sm text-neutral-300">{{ $update->description }}</p>
+    <p class="whitespace-pre-line text-sm text-neutral-700">{{ $update->description }}</p>
 
     @if ($showRepository && $update->repository_url)
         <p class="text-sm">
             <span class="text-neutral-500">Repositorio:</span>
             <a href="{{ $update->repository_url }}" target="_blank" rel="noopener noreferrer"
-                class="break-all text-aqua underline underline-offset-2 hover:text-white">{{ $update->repository_url }}</a>
+                class="break-all text-cyan-700 underline underline-offset-2 hover:text-neutral-900">{{ $update->repository_url }}</a>
         </p>
     @endif
 
@@ -50,7 +50,7 @@
         <div class="grid grid-cols-2 gap-2 sm:grid-cols-3">
             @foreach ($update->images as $image)
                 <a href="{{ $image->url() }}" target="_blank" rel="noopener noreferrer"
-                    class="block overflow-hidden rounded-lg border border-white/5 bg-white/[0.02]"
+                    class="block overflow-hidden rounded-lg border border-neutral-200 bg-neutral-50"
                     title="{{ $image->original_name }}">
                     <img src="{{ $image->url() }}" alt="Imagen del avance: {{ $image->original_name }}"
                         class="h-32 w-full object-cover transition duration-300 hover:scale-[1.02]">

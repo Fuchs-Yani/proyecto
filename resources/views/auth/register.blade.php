@@ -1,7 +1,7 @@
 <x-guest-layout>
     <div class="text-center">
         <span class="eyebrow">IDEATÓN</span>
-        <h1 class="mt-2 text-2xl font-bold tracking-tight text-white">Crear cuenta</h1>
+        <h1 class="mt-2 text-2xl font-bold tracking-tight text-neutral-900">Crear cuenta</h1>
         <p class="mt-1 text-sm text-neutral-500">Sumate a la comunidad que resuelve necesidades reales.</p>
     </div>
 
@@ -37,13 +37,13 @@
             <div class="mt-2 grid grid-cols-2 gap-3">
                 <label class="block cursor-pointer">
                     <input type="radio" name="career_year" value="2" class="peer sr-only" @checked(old('career_year') == 2)>
-                    <span class="flex items-center justify-center rounded-xl border border-white/10 bg-white/[0.03] px-4 py-3 text-sm font-semibold text-neutral-300 transition hover:border-white/25 peer-checked:border-accent peer-checked:bg-accent peer-checked:text-ink-950 peer-focus-visible:ring-2 peer-focus-visible:ring-accent/40">
+                    <span class="flex items-center justify-center rounded-xl border border-neutral-200 bg-neutral-100 px-4 py-3 text-sm font-semibold text-neutral-700 transition hover:border-neutral-300 peer-checked:border-accent peer-checked:bg-accent peer-checked:text-neutral-900 peer-focus-visible:ring-2 peer-focus-visible:ring-accent/40">
                         2° año
                     </span>
                 </label>
                 <label class="block cursor-pointer">
                     <input type="radio" name="career_year" value="3" class="peer sr-only" @checked(old('career_year') == 3)>
-                    <span class="flex items-center justify-center rounded-xl border border-white/10 bg-white/[0.03] px-4 py-3 text-sm font-semibold text-neutral-300 transition hover:border-white/25 peer-checked:border-accent peer-checked:bg-accent peer-checked:text-ink-950 peer-focus-visible:ring-2 peer-focus-visible:ring-accent/40">
+                    <span class="flex items-center justify-center rounded-xl border border-neutral-200 bg-neutral-100 px-4 py-3 text-sm font-semibold text-neutral-700 transition hover:border-neutral-300 peer-checked:border-accent peer-checked:bg-accent peer-checked:text-neutral-900 peer-focus-visible:ring-2 peer-focus-visible:ring-accent/40">
                         3° año
                     </span>
                 </label>
@@ -73,9 +73,9 @@
 
         <p class="pt-2 text-center text-sm text-neutral-500">
             ¿Ya tenés cuenta?
-            <a href="{{ route('login') }}" class="font-semibold text-accent hover:text-white">Ingresá</a>
+            <a href="{{ route('login') }}" class="font-semibold text-amber-700 hover:text-neutral-900">Ingresá</a>
             <span class="text-neutral-700">·</span>
-            <a href="{{ route('ideas.index') }}" class="text-neutral-400 underline underline-offset-2 hover:text-white">Explorar proyectos</a>
+            <a href="{{ route('ideas.index') }}" class="text-neutral-500 underline underline-offset-2 hover:text-neutral-900">Explorar proyectos</a>
         </p>
     </form>
 

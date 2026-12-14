@@ -15,11 +15,11 @@
         @endif
 
         <section class="panel p-5">
-            <div class="flex flex-wrap items-center gap-4 border-b border-white/5 pb-5">
+            <div class="flex flex-wrap items-center gap-4 border-b border-neutral-200 pb-5">
                 <x-avatar :user="$user" size="h-20 w-20" />
 
                 <div class="min-w-0">
-                    <p class="truncate text-lg font-bold text-white">{{ $user->name }}</p>
+                    <p class="truncate text-lg font-bold text-neutral-900">{{ $user->name }}</p>
                     <p class="truncate text-sm text-neutral-500">{{ $user->email }}</p>
 
                     <div class="mt-2 flex flex-wrap gap-2 text-xs">
@@ -53,7 +53,7 @@
             @include('profile.partials.update-password-form')
         </section>
 
-        <section class="rounded-2xl border border-coral/25 bg-coral/[0.04] p-5">
+        <section class="rounded-2xl border border-rose-300 bg-rose-50 p-5">
             @include('profile.partials.delete-user-form')
         </section>
     </div>

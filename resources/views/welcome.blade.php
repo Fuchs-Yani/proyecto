@@ -8,12 +8,12 @@
         @vite(['resources/css/app.css', 'resources/js/app.js'])
     @endif
 </head>
-<body class="min-h-screen bg-ink-950 font-sans text-neutral-200 antialiased">
+<body class="min-h-screen bg-ink-950 font-sans text-neutral-800 antialiased">
     {{-- NAV --}}
-    <header class="sticky top-0 z-30 border-b border-white/5 bg-ink-950/80 backdrop-blur-xl">
+    <header class="sticky top-0 z-30 border-b border-neutral-200 bg-ink-950/80 backdrop-blur-xl">
         <div class="mx-auto flex max-w-6xl items-center justify-between px-4 py-4">
-            <a href="/" class="flex items-center gap-2 font-bold tracking-tight text-white">
-                <span class="flex h-7 w-7 items-center justify-center rounded-lg bg-gradient-to-br from-accent to-aqua text-sm font-black text-ink-950">I</span>
+            <a href="/" class="flex items-center gap-2 font-bold tracking-tight text-neutral-900">
+                <span class="flex h-7 w-7 items-center justify-center rounded-lg bg-gradient-to-br from-accent to-aqua text-sm font-black text-neutral-900">I</span>
                 IDEATÓN
             </a>
             <nav class="flex items-center gap-3 text-sm">
@@ -21,7 +21,7 @@
                     <a href="{{ url('/dashboard') }}" class="btn-primary py-2">Panel</a>
                 @else
                     @if (Route::has('login'))
-                        <a href="{{ route('login') }}" class="text-neutral-400 transition hover:text-white">Ingresar</a>
+                        <a href="{{ route('login') }}" class="text-neutral-500 transition hover:text-neutral-900">Ingresar</a>
                     @endif
                     @if (Route::has('register'))
                         <a href="{{ route('register') }}" class="btn-primary py-2">Registrarse</a>
@@ -34,10 +34,10 @@
     <div class="surface-grid">
         {{-- HERO --}}
         <section class="mx-auto max-w-6xl px-4 pb-10 pt-16 text-center sm:pt-24">
-            <h1 class="text-4xl font-black tracking-tight text-white sm:text-6xl">
+            <h1 class="text-4xl font-black tracking-tight text-neutral-900 sm:text-6xl">
                 IDEATÓN
             </h1>
-            <p class="mx-auto mt-4 max-w-2xl text-lg text-neutral-400">
+            <p class="mx-auto mt-4 max-w-2xl text-lg text-neutral-500">
                 “Conectando necesidades reales con talento en formación”
             </p>
             <div class="mt-8 flex flex-wrap justify-center gap-3">
@@ -51,7 +51,7 @@
             <div class="mx-auto mt-12 grid max-w-4xl grid-cols-2 gap-3 sm:grid-cols-3">
                 @foreach($stats ?? [] as $key => $stat)
                     <div class="panel px-5 py-4 text-left" data-stat="{{ $key }}">
-                        <p class="text-2xl font-black text-white">{{ number_format($stat['value']) }}</p>
+                        <p class="text-2xl font-black text-neutral-900">{{ number_format($stat['value']) }}</p>
                         <p class="mt-0.5 text-xs text-neutral-500">{{ $stat['label'] }}</p>
                     </div>
                 @endforeach
@@ -61,13 +61,13 @@
         {{-- 4 PILARES --}}
         <section class="mx-auto grid max-w-6xl grid-cols-1 gap-3 px-4 py-6 sm:grid-cols-2 md:grid-cols-4">
             @foreach([
-                ['Desarrollo de software', 'Proyectos reales con alcance definido.', 'from-accent/20 to-transparent', 'text-accent', 'code'],
-                ['Colaboración', 'Estudiantes y beneficiarios trabajando juntos.', 'from-aqua/20 to-transparent', 'text-aqua', 'team'],
-                ['Seguimiento', 'Asignaciones con estados y avances.', 'from-violet/20 to-transparent', 'text-violet', 'progress'],
-                ['Documentación', 'Adjuntos y evidencias por proyecto.', 'from-coral/20 to-transparent', 'text-coral', 'document'],
+                ['Desarrollo de software', 'Proyectos reales con alcance definido.', 'from-accent/20 to-transparent', 'text-amber-700', 'code'],
+                ['Colaboración', 'Estudiantes y beneficiarios trabajando juntos.', 'from-aqua/20 to-transparent', 'text-cyan-700', 'team'],
+                ['Seguimiento', 'Asignaciones con estados y avances.', 'from-violet/20 to-transparent', 'text-violet-600', 'progress'],
+                ['Documentación', 'Adjuntos y evidencias por proyecto.', 'from-coral/20 to-transparent', 'text-rose-600', 'document'],
             ] as [$t, $d, $gradient, $textColor, $icon])
-                <div class="panel group p-5 transition hover:border-white/15">
-                    <div class="flex h-10 w-10 items-center justify-center rounded-xl border border-white/5 bg-gradient-to-br {{ $gradient }} {{ $textColor }}">
+                <div class="panel group p-5 transition hover:border-neutral-300">
+                    <div class="flex h-10 w-10 items-center justify-center rounded-xl border border-neutral-200 bg-gradient-to-br {{ $gradient }} {{ $textColor }}">
                         @switch($icon)
                             @case('code')
                                 <svg class="h-5 w-5" xmlns="http://www.w3.org/2000/svg" fill="none" viewBox="0 0 24 24" stroke-width="1.5" stroke="currentColor" aria-hidden="true">
@@ -91,7 +91,7 @@
                                 @break
                         @endswitch
                     </div>
-                    <h3 class="mt-3 text-sm font-semibold text-white">{{ $t }}</h3>
+                    <h3 class="mt-3 text-sm font-semibold text-neutral-900">{{ $t }}</h3>
                     <p class="mt-1 text-xs text-neutral-500">{{ $d }}</p>
                 </div>
             @endforeach
@@ -107,14 +107,14 @@
             </div>
             <div class="mt-5 grid gap-3 md:grid-cols-3">
                 @foreach([
-                    ['Beneficiarios', 'building', 'Publican o proponen una necesidad tecnológica real.', 'from-accent/20 to-transparent', 'text-accent'],
-                    ['Alumnos', 'student', 'Exploran la lista, eligen el proyecto que más les interese y se postulan.', 'from-aqua/20 to-transparent', 'text-aqua'],
-                    ['Profesores', 'teacher', 'Guían la asignación, evalúan el desarrollo y aprueban los avances.', 'from-violet/20 to-transparent', 'text-violet'],
+                    ['Beneficiarios', 'building', 'Publican o proponen una necesidad tecnológica real.', 'from-accent/20 to-transparent', 'text-amber-700'],
+                    ['Alumnos', 'student', 'Exploran la lista, eligen el proyecto que más les interese y se postulan.', 'from-aqua/20 to-transparent', 'text-cyan-700'],
+                    ['Profesores', 'teacher', 'Guían la asignación, evalúan el desarrollo y aprueban los avances.', 'from-violet/20 to-transparent', 'text-violet-600'],
                 ] as [$title, $icon, $description, $gradient, $textColor])
                     <div class="panel p-5">
                         <div class="flex items-center justify-between">
-                            <span class="text-sm font-semibold text-neutral-300">{{ $title }}</span>
-                            <span class="flex h-10 w-10 shrink-0 items-center justify-center rounded-xl border border-white/5 bg-gradient-to-br {{ $gradient }} {{ $textColor }}">
+                            <span class="text-sm font-semibold text-neutral-700">{{ $title }}</span>
+                            <span class="flex h-10 w-10 shrink-0 items-center justify-center rounded-xl border border-neutral-200 bg-gradient-to-br {{ $gradient }} {{ $textColor }}">
                                 @switch($icon)
                                     @case('building')
                                         <svg class="h-5 w-5" xmlns="http://www.w3.org/2000/svg" fill="none" viewBox="0 0 24 24" stroke-width="1.5" stroke="currentColor" aria-hidden="true">
@@ -134,7 +134,7 @@
                                 @endswitch
                             </span>
                         </div>
-                        <p class="mt-3 rounded-xl border border-white/5 bg-white/[0.02] p-3 text-sm text-neutral-400">{{ $description }}</p>
+                        <p class="mt-3 rounded-xl border border-neutral-200 bg-neutral-50 p-3 text-sm text-neutral-500">{{ $description }}</p>
                     </div>
                 @endforeach
             </div>
@@ -147,7 +147,7 @@
                     <span class="eyebrow">Galería</span>
                     <h2 class="heading mt-1">Proyectos terminados</h2>
                 </div>
-                <a href="{{ route('completed.index') }}" class="text-sm text-neutral-400 underline underline-offset-2 hover:text-white">Ver todos →</a>
+                <a href="{{ route('completed.index') }}" class="text-sm text-neutral-500 underline underline-offset-2 hover:text-neutral-900">Ver todos →</a>
             </div>
 
             <div class="mt-4 space-y-3">
@@ -155,25 +155,25 @@
                     <a href="{{ route('completed.show', $p) }}"
                         class="panel flex flex-col overflow-hidden transition hover:border-accent/30 sm:flex-row">
                         <div class="flex-1 p-5">
-                            <div class="text-base font-semibold text-white">{{ $p->title }}</div>
+                            <div class="text-base font-semibold text-neutral-900">{{ $p->title }}</div>
                             <div class="mt-1 text-sm text-neutral-500">{{ \Illuminate\Support\Str::limit($p->description, 90) }}</div>
-                            <div class="mt-2 text-xs text-neutral-600">Por {{ $p->organizer->name ?? '' }} · Terminado</div>
+                            <div class="mt-2 text-xs text-neutral-500">Por {{ $p->organizer->name ?? '' }} · Terminado</div>
                         </div>
-                        <div class="flex w-full items-center justify-center bg-gradient-to-br from-accent/15 to-aqua/10 p-6 text-xs font-semibold text-accent sm:w-48">
+                        <div class="flex w-full items-center justify-center bg-gradient-to-br from-accent/15 to-aqua/10 p-6 text-xs font-semibold text-amber-700 sm:w-48">
                             Ver entrega ✓
                         </div>
                     </a>
                 @empty
                     <p class="panel p-6 text-center text-sm text-neutral-500">
                         Aún no hay proyectos terminados.
-                        <a href="{{ route('ideas.index') }}" class="text-accent underline underline-offset-2 hover:text-white">Ver proyectos</a>
+                        <a href="{{ route('ideas.index') }}" class="text-amber-700 underline underline-offset-2 hover:text-neutral-900">Ver proyectos</a>
                     </p>
                 @endforelse
             </div>
         </section>
     </div>
 
-    <footer class="border-t border-white/5 py-6 text-center text-xs text-neutral-600">
+    <footer class="border-t border-neutral-200 py-6 text-center text-xs text-neutral-500">
         Instituto Sedes Sapientiae 2026 · IDEATÓN
     </footer>
 </body>

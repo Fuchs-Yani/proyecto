@@ -12,10 +12,10 @@
 
 @if ($url)
     <img src="{{ $url }}" alt="Foto de perfil de {{ $user->name }}"
-        {{ $attributes->merge(['class' => $size.' rounded-full border border-white/10 object-cover']) }}>
+        {{ $attributes->merge(['class' => $size.' rounded-full border border-neutral-200 object-cover']) }}>
 @else
     <span aria-hidden="true"
-        {{ $attributes->merge(['class' => $size.' inline-flex shrink-0 items-center justify-center rounded-full border border-white/10 bg-white/5 text-xs font-semibold text-neutral-300']) }}>
+        {{ $attributes->merge(['class' => $size.' inline-flex shrink-0 items-center justify-center rounded-full border border-neutral-200 bg-neutral-100 text-xs font-semibold text-neutral-700']) }}>
         {{ $initials !== '' ? $initials : '?' }}
     </span>
 @endif

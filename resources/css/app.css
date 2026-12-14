@@ -8,12 +8,13 @@
 @theme {
     --font-sans: 'Figtree', ui-sans-serif, system-ui, sans-serif, 'Apple Color Emoji', 'Segoe UI Emoji', 'Segoe UI Symbol', 'Noto Color Emoji';
 
-    --color-ink-950: #101114;
-    --color-ink-900: #14161a;
-    --color-ink-850: #181a1f;
-    --color-ink-800: #1c1f24;
-    --color-ink-700: #23272e;
-    --color-ink-600: #2c313a;
+    /* Escala de superficies: de la página al borde más marcado. */
+    --color-ink-950: #f6f7f9;
+    --color-ink-900: #ffffff;
+    --color-ink-850: #ffffff;
+    --color-ink-800: #f3f4f6;
+    --color-ink-700: #e5e7eb;
+    --color-ink-600: #d1d5db;
 
     --color-accent: #ffd93d;
     --color-accent-strong: #ffca1a;
@@ -30,9 +31,8 @@
 }
 
 /*
- * IDEATÓN · tema oscuro
- * Inspirado en paneles financieros: superficies casi negras, tarjetas
- * redondeadas, acentos neón y tipografía compacta.
+ * IDEATÓN · tema claro
+ * Superficies blancas, bordes suaves y los mismos acentos de marca.
  */
 @layer base {
     *,
@@ -40,26 +40,26 @@
     ::before,
     ::backdrop,
     ::file-selector-button {
-        border-color: rgba(255, 255, 255, 0.08);
+        border-color: rgba(15, 23, 42, 0.08);
     }
 
     html {
-        color-scheme: dark;
+        color-scheme: light;
     }
 
     body {
         background-color: var(--color-ink-950);
-        color: #e5e7eb;
+        color: #1f2937;
         -webkit-font-smoothing: antialiased;
     }
 
     ::selection {
-        background-color: rgba(255, 217, 61, 0.3);
-        color: #ffffff;
+        background-color: rgba(255, 217, 61, 0.45);
+        color: #111827;
     }
 
     * {
-        scrollbar-color: #3a3f48 transparent;
+        scrollbar-color: #cbd5e1 transparent;
         scrollbar-width: thin;
     }
 
@@ -71,38 +71,42 @@
 @layer components {
     .panel {
         border-radius: 1rem;
-        border: 1px solid rgba(255, 255, 255, 0.06);
+        border: 1px solid rgba(15, 23, 42, 0.07);
         background-color: var(--color-ink-850);
-        box-shadow: inset 0 1px 0 rgba(255, 255, 255, 0.03);
+        box-shadow: 0 1px 2px rgba(15, 23, 42, 0.04);
     }
 
     .panel-muted {
         border-radius: 0.75rem;
-        border: 1px solid rgba(255, 255, 255, 0.06);
-        background-color: rgba(255, 255, 255, 0.03);
+        border: 1px solid rgba(15, 23, 42, 0.07);
+        background-color: rgba(15, 23, 42, 0.025);
     }
 
     .field {
         display: block;
         width: 100%;
         border-radius: 0.75rem;
-        border: 1px solid rgba(255, 255, 255, 0.1);
-        background-color: #121418;
+        border: 1px solid rgba(15, 23, 42, 0.18);
+        background-color: #ffffff;
         padding: 0.65rem 0.9rem;
         font-size: 1rem;
         line-height: 1.55;
-        color: #f3f4f6;
+        color: #111827;
         box-shadow: none;
     }
 
+    .field:hover {
+        border-color: rgba(15, 23, 42, 0.3);
+    }
+
     .field::placeholder {
-        color: #6b7280;
+        color: #9ca3af;
     }
 
     .field:focus {
-        border-color: rgba(255, 217, 61, 0.55);
+        border-color: rgba(217, 119, 6, 0.55);
         outline: none;
-        box-shadow: 0 0 0 3px rgba(255, 217, 61, 0.14);
+        box-shadow: 0 0 0 3px rgba(255, 217, 61, 0.22);
     }
 
     select.field {
@@ -110,8 +114,8 @@
     }
 
     .field option {
-        background-color: #16181c;
-        color: #f3f4f6;
+        background-color: #ffffff;
+        color: #111827;
     }
 
     .btn-primary {
@@ -135,7 +139,7 @@
 
     .btn-primary:focus-visible {
         outline: none;
-        box-shadow: 0 0 0 3px rgba(255, 217, 61, 0.35);
+        box-shadow: 0 0 0 3px rgba(255, 217, 61, 0.45);
     }
 
     .btn-ghost {
@@ -144,24 +148,24 @@
         justify-content: center;
         gap: 0.5rem;
         border-radius: 0.75rem;
-        border: 1px solid rgba(255, 255, 255, 0.12);
-        background-color: transparent;
+        border: 1px solid rgba(15, 23, 42, 0.14);
+        background-color: #ffffff;
         padding: 0.6rem 1.05rem;
         font-size: 1rem;
         font-weight: 600;
-        color: #d4d4d8;
+        color: #374151;
         transition: background-color 150ms ease, border-color 150ms ease, color 150ms ease;
     }
 
     .btn-ghost:hover {
-        border-color: rgba(255, 255, 255, 0.25);
-        background-color: rgba(255, 255, 255, 0.05);
-        color: #ffffff;
+        border-color: rgba(15, 23, 42, 0.28);
+        background-color: rgba(15, 23, 42, 0.04);
+        color: #111827;
     }
 
     .btn-ghost:focus-visible {
         outline: none;
-        box-shadow: 0 0 0 3px rgba(255, 255, 255, 0.15);
+        box-shadow: 0 0 0 3px rgba(15, 23, 42, 0.12);
     }
 
     .btn-danger {
@@ -170,18 +174,18 @@
         justify-content: center;
         gap: 0.5rem;
         border-radius: 0.75rem;
-        border: 1px solid rgba(255, 107, 87, 0.35);
-        background-color: rgba(255, 107, 87, 0.08);
+        border: 1px solid rgba(225, 29, 72, 0.28);
+        background-color: rgba(225, 29, 72, 0.06);
         padding: 0.6rem 1.05rem;
         font-size: 1rem;
         font-weight: 600;
-        color: #ff9c8d;
+        color: #be123c;
         transition: background-color 150ms ease, border-color 150ms ease;
     }
 
     .btn-danger:hover {
-        border-color: rgba(255, 107, 87, 0.6);
-        background-color: rgba(255, 107, 87, 0.16);
+        border-color: rgba(225, 29, 72, 0.5);
+        background-color: rgba(225, 29, 72, 0.12);
     }
 
     .badge {
@@ -189,38 +193,38 @@
         align-items: center;
         gap: 0.35rem;
         border-radius: 9999px;
-        border: 1px solid rgba(255, 255, 255, 0.1);
-        background-color: rgba(255, 255, 255, 0.04);
+        border: 1px solid rgba(15, 23, 42, 0.1);
+        background-color: #f5f5f5;
         padding: 0.2rem 0.65rem;
         font-size: 0.8rem;
         font-weight: 600;
         letter-spacing: 0.02em;
-        color: #d4d4d8;
+        color: #404040;
         white-space: nowrap;
     }
 
     .badge-accent {
-        border-color: rgba(255, 217, 61, 0.28);
-        background-color: rgba(255, 217, 61, 0.1);
-        color: #ffe680;
+        border-color: rgba(217, 119, 6, 0.28);
+        background-color: #fffbeb;
+        color: #b45309;
     }
 
     .badge-aqua {
-        border-color: rgba(53, 230, 255, 0.25);
-        background-color: rgba(53, 230, 255, 0.1);
-        color: #8df3ff;
+        border-color: rgba(8, 145, 178, 0.28);
+        background-color: #ecfeff;
+        color: #0e7490;
     }
 
     .badge-amber {
-        border-color: rgba(251, 191, 36, 0.25);
-        background-color: rgba(251, 191, 36, 0.1);
-        color: #fcd34d;
+        border-color: rgba(217, 119, 6, 0.28);
+        background-color: #fffbeb;
+        color: #b45309;
     }
 
     .badge-coral {
-        border-color: rgba(255, 107, 87, 0.3);
-        background-color: rgba(255, 107, 87, 0.1);
-        color: #ff9c8d;
+        border-color: rgba(225, 29, 72, 0.28);
+        background-color: #fff1f2;
+        color: #be123c;
     }
 
     .eyebrow {
@@ -228,7 +232,7 @@
         font-weight: 700;
         letter-spacing: 0.16em;
         text-transform: uppercase;
-        color: #71717a;
+        color: #6b7280;
     }
 
     .table-dark {
@@ -238,7 +242,7 @@
     }
 
     .table-dark thead {
-        background-color: rgba(255, 255, 255, 0.02);
+        background-color: #f9fafb;
     }
 
     .table-dark thead th {
@@ -248,63 +252,118 @@
         font-weight: 700;
         letter-spacing: 0.12em;
         text-transform: uppercase;
-        color: #71717a;
+        color: #6b7280;
         white-space: nowrap;
     }
 
     .table-dark tbody tr {
-        border-top: 1px solid rgba(255, 255, 255, 0.05);
+        border-top: 1px solid #e5e7eb;
     }
 
     .table-dark tbody tr:hover {
-        background-color: rgba(255, 255, 255, 0.025);
+        background-color: #f9fafb;
     }
 
     .table-dark tbody td {
         padding: 0.8rem 1rem;
-        color: #a1a1aa;
+        color: #4b5563;
         vertical-align: top;
     }
 
     .table-dark tbody td:first-child {
-        color: #e4e4e7;
+        color: #111827;
     }
 
     .heading {
         font-size: 1.55rem;
         font-weight: 700;
         letter-spacing: -0.02em;
-        color: #ffffff;
+        color: #0f172a;
     }
 
     .subheading {
         margin-top: 0.15rem;
         font-size: 1rem;
-        color: #8b8f98;
+        color: #64748b;
     }
 
     .divider {
-        border-top: 1px solid rgba(255, 255, 255, 0.06);
+        border-top: 1px solid rgba(15, 23, 42, 0.08);
     }
 
     .nav-pill-active {
-        background-color: rgba(255, 255, 255, 0.08);
+        background-color: #111827;
         color: #ffffff;
     }
 
     .glow-accent {
-        box-shadow: 0 0 24px -6px rgba(255, 217, 61, 0.45);
+        box-shadow: 0 0 18px -6px rgba(255, 217, 61, 0.7);
     }
 
     .surface-grid {
         background-image:
-            radial-gradient(circle at 15% 10%, rgba(255, 217, 61, 0.08), transparent 42%),
-            radial-gradient(circle at 85% 0%, rgba(53, 230, 255, 0.07), transparent 45%),
-            radial-gradient(circle at 60% 100%, rgba(139, 92, 246, 0.08), transparent 50%);
+            radial-gradient(circle at 15% 10%, rgba(255, 217, 61, 0.14), transparent 42%),
+            radial-gradient(circle at 85% 0%, rgba(53, 230, 255, 0.1), transparent 45%),
+            radial-gradient(circle at 60% 100%, rgba(139, 92, 246, 0.1), transparent 50%);
     }
 }
 
-/* Paginación de Laravel en tema oscuro */
+/*
+ * Tipografía ampliada para la aplicación una vez iniciada sesión (alumnos,
+ * profesores y beneficiarios). El sitio público conserva la escala original.
+ * Se redefinen los tokens de texto para que crezcan los textos utilitarios
+ * sin alterar espaciados ni anchos del layout.
+ */
+.app-shell {
+    --text-xs: 0.875rem;
+    --text-sm: 1rem;
+    --text-base: 1.125rem;
+    --text-lg: 1.25rem;
+    --text-xl: 1.4375rem;
+    --text-2xl: 1.5625rem;
+    --text-3xl: 1.9375rem;
+}
+
+.app-shell .field,
+.app-shell .btn-primary,
+.app-shell .btn-ghost,
+.app-shell .btn-danger {
+    font-size: 1.0625rem;
+}
+
+.app-shell .badge {
+    font-size: 0.85rem;
+}
+
+.app-shell .eyebrow {
+    font-size: 0.82rem;
+}
+
+.app-shell .heading {
+    font-size: 1.7rem;
+}
+
+.app-shell .subheading {
+    font-size: 1.0625rem;
+}
+
+.app-shell .table-dark {
+    font-size: 1rem;
+}
+
+.app-shell .table-dark thead th {
+    font-size: 0.82rem;
+}
+
+.app-shell .text-\[10px\] {
+    font-size: 0.8125rem;
+}
+
+.app-shell .text-\[11px\] {
+    font-size: 0.875rem;
+}
+
+/* Paginación de Laravel en tema claro */
 nav[role='navigation'] {
     display: flex;
     flex-wrap: wrap;
@@ -312,7 +371,7 @@ nav[role='navigation'] {
     justify-content: space-between;
     gap: 1rem;
     font-size: 0.9rem;
-    color: #8b8f98;
+    color: #64748b;
 }
 
 nav[role='navigation'] a,
@@ -323,22 +382,23 @@ nav[role='navigation'] span[aria-disabled='true'] > span {
     align-items: center;
     justify-content: center;
     border-radius: 0.6rem;
-    border: 1px solid rgba(255, 255, 255, 0.08);
+    border: 1px solid rgba(15, 23, 42, 0.1);
+    background-color: #ffffff;
     padding: 0.35rem 0.7rem;
-    color: #d4d4d8;
+    color: #374151;
     transition: background-color 150ms ease, border-color 150ms ease;
 }
 
 nav[role='navigation'] a:hover {
-    border-color: rgba(255, 217, 61, 0.35);
-    background-color: rgba(255, 255, 255, 0.04);
-    color: #ffffff;
+    border-color: rgba(217, 119, 6, 0.4);
+    background-color: #f9fafb;
+    color: #111827;
 }
 
 nav[role='navigation'] span[aria-current='page'] > span {
-    border-color: rgba(255, 217, 61, 0.5);
-    background-color: rgba(255, 217, 61, 0.12);
-    color: #ffe680;
+    border-color: rgba(217, 119, 6, 0.45);
+    background-color: #fffbeb;
+    color: #b45309;
 }
 
 nav[role='navigation'] span[aria-disabled='true'] > span {
@@ -358,4 +418,31 @@ nav[role='navigation'] svg {
     .text-\[11px\] {
         font-size: 0.8125rem;
     }
+}
+
+/*
+ * Los checkboxes y radios necesitan un borde más marcado sobre fondos
+ * blancos; el gris claro por defecto casi no se distingue.
+ */
+input[type='checkbox'],
+input[type='radio'] {
+    border-color: #6b7280;
+    background-color: #ffffff;
+}
+
+input[type='checkbox']:hover,
+input[type='radio']:hover {
+    border-color: #374151;
+}
+
+input[type='checkbox']:checked,
+input[type='radio']:checked {
+    border-color: transparent;
+    background-color: currentColor;
+}
+
+input[type='checkbox']:disabled,
+input[type='radio']:disabled {
+    border-color: #d1d5db;
+    opacity: 0.6;
 }

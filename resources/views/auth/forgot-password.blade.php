@@ -1,7 +1,7 @@
 <x-guest-layout>
     <div class="text-center">
         <span class="eyebrow">IDEATÓN</span>
-        <h1 class="mt-2 text-2xl font-bold tracking-tight text-white">Recuperar contraseña</h1>
+        <h1 class="mt-2 text-2xl font-bold tracking-tight text-neutral-900">Recuperar contraseña</h1>
         <p class="mt-2 text-sm text-neutral-500">
             Escribí tu correo y te enviaremos un enlace para elegir una nueva contraseña.
         </p>
@@ -23,7 +23,7 @@
         </button>
 
         <p class="text-center text-sm text-neutral-500">
-            <a href="{{ route('login') }}" class="text-neutral-400 underline underline-offset-2 hover:text-white">Volver a ingresar</a>
+            <a href="{{ route('login') }}" class="text-neutral-500 underline underline-offset-2 hover:text-neutral-900">Volver a ingresar</a>
         </p>
     </form>
 </x-guest-layout>

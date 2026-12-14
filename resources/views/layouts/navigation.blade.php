@@ -1,9 +1,9 @@
-<nav x-data="{ open: false }" class="sticky top-0 z-30 border-b border-white/5 bg-ink-950/80 backdrop-blur-xl">
+<nav x-data="{ open: false }" class="sticky top-0 z-30 border-b border-neutral-200 bg-ink-950/80 backdrop-blur-xl">
     <div class="mx-auto max-w-6xl px-4">
         <div class="flex h-16 justify-between">
             <div class="flex items-center gap-6">
-                <a href="/" class="flex items-center gap-2 font-bold tracking-tight text-white">
-                    <span class="flex h-7 w-7 items-center justify-center rounded-lg bg-gradient-to-br from-accent to-aqua text-sm font-black text-ink-950">I</span>
+                <a href="/" class="flex items-center gap-2 font-bold tracking-tight text-neutral-900">
+                    <span class="flex h-7 w-7 items-center justify-center rounded-lg bg-gradient-to-br from-accent to-aqua text-sm font-black text-neutral-900">I</span>
                     IDEATÓN
                 </a>
                 <div class="hidden gap-1 text-sm sm:flex">
@@ -38,7 +38,7 @@
                     <span class="badge badge-accent">{{ auth()->user()->roleLabel() }}</span>
                     <x-dropdown align="right" width="48">
                         <x-slot name="trigger">
-                            <button class="flex items-center gap-2 rounded-lg border border-white/5 bg-white/[0.03] px-2 py-1 text-sm text-neutral-400 transition hover:border-white/15 hover:text-white">
+                            <button class="flex items-center gap-2 rounded-lg border border-neutral-200 bg-neutral-100 px-2 py-1 text-sm text-neutral-500 transition hover:border-neutral-300 hover:text-neutral-900">
                                 <x-avatar :user="Auth::user()" size="h-8 w-8" />
                                 <span class="hidden md:inline">{{ Auth::user()->name }}</span>
                             </button>
@@ -51,16 +51,16 @@
                         </x-slot>
                     </x-dropdown>
                 @else
-                    <a href="{{ route('login') }}" class="text-sm text-neutral-400 transition hover:text-white">Ingresar</a>
+                    <a href="{{ route('login') }}" class="text-sm text-neutral-500 transition hover:text-neutral-900">Ingresar</a>
                     <a href="{{ route('register') }}" class="btn-primary py-2">Registrarse</a>
                 @endauth
             </div>
             <div class="-me-2 flex items-center sm:hidden">
-                <button @click="open = ! open" class="rounded-lg border border-white/10 p-2 text-neutral-300" aria-label="Abrir menú">☰</button>
+                <button @click="open = ! open" class="rounded-lg border border-neutral-200 p-2 text-neutral-700" aria-label="Abrir menú">☰</button>
             </div>
         </div>
     </div>
-    <div :class="{'block': open, 'hidden': ! open}" class="hidden border-t border-white/5 px-4 py-3 text-sm sm:hidden">
+    <div :class="{'block': open, 'hidden': ! open}" class="hidden border-t border-neutral-200 px-4 py-3 text-sm sm:hidden">
         <div class="space-y-1">
             @auth
                 <x-responsive-nav-link :href="route('dashboard')" :active="request()->routeIs('dashboard')">Panel</x-responsive-nav-link>

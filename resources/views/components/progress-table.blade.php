@@ -24,7 +24,7 @@
     <div class="space-y-2">
         <div class="flex flex-wrap items-end justify-between gap-2">
             <div>
-                <h4 class="text-sm font-bold text-white">{{ $title }}</h4>
+                <h4 class="text-sm font-bold text-neutral-900">{{ $title }}</h4>
                 @if ($subtitle)
                     <p class="text-xs text-neutral-500">{{ $subtitle }}</p>
                 @endif
@@ -34,7 +34,7 @@
             </span>
         </div>
 
-        <div class="overflow-x-auto rounded-xl border border-white/5">
+        <div class="overflow-x-auto rounded-xl border border-neutral-200">
             <table class="table-dark">
                 <thead>
                     <tr>
@@ -50,11 +50,11 @@
                             <td class="whitespace-nowrap">
                                 {{ $update->created_at?->format('d/m/Y') }}
                             </td>
-                            <td class="whitespace-nowrap font-medium text-neutral-200">
+                            <td class="whitespace-nowrap font-medium text-neutral-800">
                                 {{ $update->stageLabel() }}
                             </td>
                             <td>
-                                <a href="#avance-{{ $update->id }}" class="text-neutral-300 hover:text-white hover:underline">
+                                <a href="#avance-{{ $update->id }}" class="text-neutral-700 hover:text-neutral-900 hover:underline">
                                     {{ \Illuminate\Support\Str::limit($update->description, 100) }}
                                 </a>
                             </td>

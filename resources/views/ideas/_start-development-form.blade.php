@@ -19,10 +19,10 @@
 @if (! $requirementsApproved)
     <div class="flex flex-col items-start gap-1">
         <button type="button" disabled
-            class="inline-flex cursor-not-allowed items-center justify-center rounded-xl border border-white/5 bg-white/5 px-3 py-1.5 text-sm font-semibold text-neutral-600">
+            class="inline-flex cursor-not-allowed items-center justify-center rounded-xl border border-neutral-200 bg-neutral-100 px-3 py-1.5 text-sm font-semibold text-neutral-500">
             Iniciar proyecto
         </button>
-        <p class="max-w-xs text-xs text-amber-300">
+        <p class="max-w-xs text-xs text-amber-700">
             Faltan aprobar los requerimientos. El beneficiario y el profesor deben aprobarlos
             en «Análisis y requerimientos».
         </p>

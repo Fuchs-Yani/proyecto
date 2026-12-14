@@ -25,10 +25,10 @@ $width = match ($width) {
             x-transition:leave="transition ease-in duration-75"
             x-transition:leave-start="opacity-100 scale-100"
             x-transition:leave-end="opacity-0 scale-95"
-            class="absolute z-50 mt-2 {{ $width }} rounded-xl shadow-xl shadow-black/40 {{ $alignmentClasses }}"
+            class="absolute z-50 mt-2 {{ $width }} rounded-xl shadow-xl shadow-neutral-900/10 {{ $alignmentClasses }}"
             style="display: none;"
             @click="open = false">
-        <div class="rounded-xl border border-white/10 ring-1 ring-black/40 {{ $contentClasses }}">
+        <div class="rounded-xl border border-neutral-200 ring-1 ring-neutral-900/10 {{ $contentClasses }}">
             {{ $content }}
         </div>
     </div>

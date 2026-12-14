@@ -25,11 +25,11 @@
         @forelse ($notifications as $notification)
             @php($data = $notification->data)
             <a href="{{ route('notifications.read', $notification->id) }}"
-                class="block rounded-2xl border p-4 transition {{ $notification->read_at ? 'border-white/5 bg-ink-850 hover:border-white/15' : 'border-accent/25 bg-accent/5 hover:border-accent/45' }}">
+                class="block rounded-2xl border p-4 transition {{ $notification->read_at ? 'border-neutral-200 bg-ink-850 hover:border-neutral-300' : 'border-amber-300 bg-amber-50 hover:border-accent/45' }}">
                 <div class="flex flex-wrap items-start justify-between gap-2">
                     <div class="min-w-0 space-y-1">
-                        <p class="font-semibold text-white">{{ $data['title'] ?? 'Notificación' }}</p>
-                        <p class="text-sm text-neutral-400">{{ $data['message'] ?? '' }}</p>
+                        <p class="font-semibold text-neutral-900">{{ $data['title'] ?? 'Notificación' }}</p>
+                        <p class="text-sm text-neutral-500">{{ $data['message'] ?? '' }}</p>
                     </div>
                     @if (! $notification->read_at)
                         <span class="badge badge-accent">

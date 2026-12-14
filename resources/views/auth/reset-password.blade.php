@@ -1,7 +1,7 @@
 <x-guest-layout>
     <div class="text-center">
         <span class="eyebrow">IDEATÓN</span>
-        <h1 class="mt-2 text-2xl font-bold tracking-tight text-white">Nueva contraseña</h1>
+        <h1 class="mt-2 text-2xl font-bold tracking-tight text-neutral-900">Nueva contraseña</h1>
         <p class="mt-1 text-sm text-neutral-500">Elegí una contraseña larga y difícil de adivinar.</p>
     </div>
 

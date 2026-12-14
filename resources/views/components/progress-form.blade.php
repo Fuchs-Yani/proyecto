@@ -14,11 +14,11 @@
     </button>
 
     <form x-show="open" x-cloak method="POST" action="{{ route('progress.store', $assignment) }}"
-        enctype="multipart/form-data" class="space-y-4 rounded-xl border border-white/5 bg-white/[0.02] p-4">
+        enctype="multipart/form-data" class="space-y-4 rounded-xl border border-neutral-200 bg-neutral-50 p-4">
         @csrf
 
         <div>
-            <label for="stage-{{ $assignment->id }}" class="mb-1 block text-[11px] font-semibold uppercase tracking-[0.14em] text-neutral-400">
+            <label for="stage-{{ $assignment->id }}" class="mb-1 block text-[11px] font-semibold uppercase tracking-[0.14em] text-neutral-500">
                 Etapa del proyecto
             </label>
             <select id="stage-{{ $assignment->id }}" name="stage" required class="field">
@@ -28,31 +28,31 @@
                     </option>
                 @endforeach
             </select>
-            @error('stage')<p class="mt-1 text-sm text-rose-400">{{ $message }}</p>@enderror
+            @error('stage')<p class="mt-1 text-sm text-rose-600">{{ $message }}</p>@enderror
         </div>
 
         <div>
-            <label for="description-{{ $assignment->id }}" class="mb-1 block text-[11px] font-semibold uppercase tracking-[0.14em] text-neutral-400">
+            <label for="description-{{ $assignment->id }}" class="mb-1 block text-[11px] font-semibold uppercase tracking-[0.14em] text-neutral-500">
                 Descripción del avance
             </label>
             <textarea id="description-{{ $assignment->id }}" name="description" rows="4" required spellcheck="false"
                 placeholder="Contanos en lenguaje natural qué avanzaste, qué dificultades encontraste y qué sigue…"
                 class="field">{{ old('description') }}</textarea>
-            @error('description')<p class="mt-1 text-sm text-rose-400">{{ $message }}</p>@enderror
+            @error('description')<p class="mt-1 text-sm text-rose-600">{{ $message }}</p>@enderror
         </div>
 
         <div>
-            <label for="repository-url-{{ $assignment->id }}" class="mb-1 block text-[11px] font-semibold uppercase tracking-[0.14em] text-neutral-400">
+            <label for="repository-url-{{ $assignment->id }}" class="mb-1 block text-[11px] font-semibold uppercase tracking-[0.14em] text-neutral-500">
                 URL del repositorio <span class="font-normal normal-case tracking-normal text-neutral-500">(opcional)</span>
             </label>
             <input id="repository-url-{{ $assignment->id }}" name="repository_url" type="url" spellcheck="false"
                 value="{{ old('repository_url') }}" placeholder="https://github.com/usuario/repositorio"
                 class="field">
-            @error('repository_url')<p class="mt-1 text-sm text-rose-400">{{ $message }}</p>@enderror
+            @error('repository_url')<p class="mt-1 text-sm text-rose-600">{{ $message }}</p>@enderror
         </div>
 
         <div x-data="{ fileName: 'Ningún archivo seleccionado' }">
-            <span class="mb-1 block text-[11px] font-semibold uppercase tracking-[0.14em] text-neutral-400">
+            <span class="mb-1 block text-[11px] font-semibold uppercase tracking-[0.14em] text-neutral-500">
                 Imágenes <span class="font-normal normal-case tracking-normal text-neutral-500">(opcional)</span>
             </span>
             <div class="mt-1 flex flex-wrap items-center gap-3">
@@ -62,7 +62,7 @@
                         ? Array.from($event.target.files).map(file => file.name).join(', ')
                         : 'Ningún archivo seleccionado'">
                 <label for="progress-images-{{ $assignment->id }}"
-                    class="inline-flex cursor-pointer items-center rounded-xl border border-white/10 bg-white/5 px-4 py-2 text-sm font-medium text-neutral-200 transition hover:border-white/25 hover:bg-white/10 peer-focus-visible:ring-2 peer-focus-visible:ring-accent/40">
+                    class="inline-flex cursor-pointer items-center rounded-xl border border-neutral-200 bg-neutral-100 px-4 py-2 text-sm font-medium text-neutral-800 transition hover:border-neutral-300 hover:bg-neutral-200 peer-focus-visible:ring-2 peer-focus-visible:ring-accent/40">
                     Seleccionar imágenes
                 </label>
                 <span class="text-sm text-neutral-500" x-text="fileName">Ningún archivo seleccionado</span>
@@ -70,8 +70,8 @@
             <p class="mt-1 text-xs text-neutral-500">
                 JPG, PNG, WEBP o GIF · máximo {{ \App\Models\ProjectUpdate::MAX_IMAGES }} imágenes de 5 MB cada una.
             </p>
-            @error('images')<p class="mt-1 text-sm text-rose-400">{{ $message }}</p>@enderror
-            @error('images.*')<p class="mt-1 text-sm text-rose-400">{{ $message }}</p>@enderror
+            @error('images')<p class="mt-1 text-sm text-rose-600">{{ $message }}</p>@enderror
+            @error('images.*')<p class="mt-1 text-sm text-rose-600">{{ $message }}</p>@enderror
         </div>
 
         <div class="flex flex-wrap items-center gap-2">

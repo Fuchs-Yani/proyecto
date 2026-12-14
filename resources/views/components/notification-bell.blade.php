@@ -7,7 +7,7 @@
 @endphp
 
 <a href="{{ route('notifications.index') }}"
-    {{ $attributes->merge(['class' => 'relative inline-flex items-center gap-2 rounded-lg text-sm text-neutral-400 transition hover:bg-white/5 hover:text-white']) }}
+    {{ $attributes->merge(['class' => 'relative inline-flex items-center gap-2 rounded-lg text-sm text-neutral-500 transition hover:bg-neutral-100 hover:text-neutral-900']) }}
     aria-label="Notificaciones{{ $unreadCount > 0 ? ' ('.$unreadCount.' sin leer)' : '' }}"
     title="Notificaciones">
     <span class="relative inline-flex">
@@ -16,7 +16,7 @@
         </svg>
 
         @if ($unreadCount > 0)
-            <span class="absolute -right-2 -top-2 inline-flex min-w-4 items-center justify-center rounded-full bg-coral px-1 text-[10px] font-bold leading-4 text-ink-950 shadow-[0_0_10px_rgba(255,107,87,0.6)]">
+            <span class="absolute -right-2 -top-2 inline-flex min-w-4 items-center justify-center rounded-full bg-coral px-1 text-[10px] font-bold leading-4 text-neutral-900 shadow-[0_0_10px_rgba(255,107,87,0.6)]">
                 {{ $unreadCount > 9 ? '9+' : $unreadCount }}
             </span>
         @endif

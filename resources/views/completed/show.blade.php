@@ -29,18 +29,18 @@
                         alt="Sistema terminado: {{ $projectIdea->title }}"
                         class="max-h-[560px] w-full object-contain transition group-hover:opacity-95">
                 </a>
-                <figcaption class="flex flex-wrap items-center justify-between gap-2 border-t border-white/5 px-4 py-2.5 text-xs text-neutral-500">
+                <figcaption class="flex flex-wrap items-center justify-between gap-2 border-t border-neutral-200 px-4 py-2.5 text-xs text-neutral-500">
                     <span>Imagen del sistema final.</span>
                     <a href="{{ $deliverables['final_image'] }}" target="_blank" rel="noopener"
-                        class="text-accent underline underline-offset-2 hover:text-white">Abrir en pestaña nueva</a>
+                        class="text-amber-700 underline underline-offset-2 hover:text-neutral-900">Abrir en pestaña nueva</a>
                 </figcaption>
             </figure>
         @else
             <div class="panel flex flex-col items-center gap-2 p-10 text-center">
-                <span class="text-3xl font-black text-accent/60">
+                <span class="text-3xl font-black text-amber-700/60">
                     {{ \Illuminate\Support\Str::upper(\Illuminate\Support\Str::substr($projectIdea->title, 0, 2)) }}
                 </span>
-                <p class="text-sm text-neutral-400">
+                <p class="text-sm text-neutral-500">
                     @if ($deliverySettings->final_image)
                         No se cargó una imagen final.
                     @else
@@ -52,8 +52,8 @@
 
         <div class="grid gap-4 lg:grid-cols-3">
             <section class="panel space-y-3 p-5 lg:col-span-2">
-                <h3 class="text-sm font-bold text-white">Sobre el proyecto</h3>
-                <p class="whitespace-pre-line text-sm text-neutral-300">{{ $projectIdea->description }}</p>
+                <h3 class="text-sm font-bold text-neutral-900">Sobre el proyecto</h3>
+                <p class="whitespace-pre-line text-sm text-neutral-700">{{ $projectIdea->description }}</p>
 
                 @if ($projectIdea->tags->isNotEmpty())
                     <div class="flex flex-wrap gap-1.5">
@@ -66,12 +66,12 @@
 
             <aside class="space-y-4">
                 <section class="panel space-y-3 p-5">
-                    <h3 class="text-sm font-bold text-white">Equipo</h3>
+                    <h3 class="text-sm font-bold text-neutral-900">Equipo</h3>
                     @forelse ($team as $member)
-                        <div class="flex items-center gap-2 border-b border-white/5 pb-2 last:border-0 last:pb-0">
+                        <div class="flex items-center gap-2 border-b border-neutral-200 pb-2 last:border-0 last:pb-0">
                             <x-avatar :user="$member" size="h-8 w-8" />
                             <div class="min-w-0">
-                                <p class="truncate text-sm text-neutral-200">{{ $member->name }}</p>
+                                <p class="truncate text-sm text-neutral-800">{{ $member->name }}</p>
                                 @if ($member->career_year)
                                     <p class="text-xs text-neutral-500">{{ $member->career_year }}° año</p>
                                 @endif
@@ -83,10 +83,10 @@
                 </section>
 
                 <section class="panel space-y-3 p-5">
-                    <h3 class="text-sm font-bold text-white">Enlaces y entregables</h3>
+                    <h3 class="text-sm font-bold text-neutral-900">Enlaces y entregables</h3>
                     @if ($projectIdea->repository_url)
                         <a href="{{ $projectIdea->repository_url }}" target="_blank" rel="noopener"
-                            class="flex items-center justify-between gap-2 rounded-xl border border-white/5 bg-white/[0.02] px-3 py-2 text-sm text-neutral-300 transition hover:border-accent/30 hover:text-accent">
+                            class="flex items-center justify-between gap-2 rounded-xl border border-neutral-200 bg-neutral-50 px-3 py-2 text-sm text-neutral-700 transition hover:border-accent/30 hover:text-amber-700">
                             <span class="truncate">Repositorio del proyecto</span>
                             <span class="shrink-0 text-xs">↗</span>
                         </a>
@@ -102,12 +102,12 @@
                     ] as $key => $label)
                         @if ($deliverables[$key])
                             <a href="{{ $deliverables[$key] }}" target="_blank" rel="noopener"
-                                class="flex items-center justify-between gap-2 rounded-xl border border-white/5 bg-white/[0.02] px-3 py-2 text-sm text-neutral-300 transition hover:border-accent/30 hover:text-accent">
+                                class="flex items-center justify-between gap-2 rounded-xl border border-neutral-200 bg-neutral-50 px-3 py-2 text-sm text-neutral-700 transition hover:border-accent/30 hover:text-amber-700">
                                 <span class="truncate">{{ $label }} (PDF)</span>
                                 <span class="shrink-0 text-xs">↗</span>
                             </a>
                         @else
-                            <p class="text-sm text-neutral-600">
+                            <p class="text-sm text-neutral-500">
                                 {{ $label }}: {{ $deliverySettings->$key ? 'no cargado.' : 'no requerido / no cargado.' }}
                             </p>
                         @endif

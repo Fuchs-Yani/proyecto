@@ -11,10 +11,10 @@
         <x-flash-toast />
 
         @forelse ($ideas as $idea)
-            <section class="overflow-hidden rounded-2xl border border-white/5 bg-ink-850">
-                <header class="flex flex-wrap items-start justify-between gap-3 border-b border-white/5 bg-white/[0.02] px-4 py-3">
+            <section class="overflow-hidden rounded-2xl border border-neutral-200 bg-ink-850">
+                <header class="flex flex-wrap items-start justify-between gap-3 border-b border-neutral-200 bg-neutral-50 px-4 py-3">
                     <div class="min-w-0">
-                        <a href="{{ route('ideas.show', $idea) }}" class="font-bold text-white hover:text-accent">{{ $idea->title }}</a>
+                        <a href="{{ route('ideas.show', $idea) }}" class="font-bold text-neutral-900 hover:text-amber-700">{{ $idea->title }}</a>
                         <p class="text-sm text-neutral-500">
                             Beneficiario: {{ $idea->organizer->name ?? '—' }}
                             · {{ $idea->total_updates_count }} {{ $idea->total_updates_count === 1 ? 'avance' : 'avances' }}

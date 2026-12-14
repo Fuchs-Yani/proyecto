@@ -1,6 +1,6 @@
 <section>
     <header>
-        <h3 class="text-base font-bold text-white">Datos personales</h3>
+        <h3 class="text-base font-bold text-neutral-900">Datos personales</h3>
         <p class="mt-1 text-sm text-neutral-500">Actualizá tu nombre, correo y foto de perfil.</p>
     </header>
 
@@ -14,7 +14,7 @@
 
         <div>
             <x-input-label :value="__('Foto de perfil')" />
-            <div class="mt-2 flex flex-wrap items-center gap-4 rounded-xl border border-white/5 bg-white/[0.02] p-4">
+            <div class="mt-2 flex flex-wrap items-center gap-4 rounded-xl border border-neutral-200 bg-neutral-50 p-4">
                 <x-avatar :user="$user" size="h-16 w-16" />
 
                 <div class="min-w-0 flex-1 space-y-2">
@@ -28,8 +28,8 @@
                     <p class="text-xs text-neutral-500">JPG, PNG, WEBP o GIF · máximo 2 MB. Es opcional.</p>
 
                     @if ($user->profile_photo_path)
-                        <label class="inline-flex items-center gap-2 text-sm text-neutral-400">
-                            <input type="checkbox" name="remove_profile_photo" value="1" class="h-4 w-4 rounded border-white/15 bg-ink-900 text-accent focus:ring-accent/40">
+                        <label class="inline-flex items-center gap-2 text-sm text-neutral-500">
+                            <input type="checkbox" name="remove_profile_photo" value="1" class="h-4 w-4 rounded border-2 border-neutral-500 bg-white text-amber-600 focus:ring-2 focus:ring-amber-400">
                             Quitar foto actual
                         </label>
                     @endif
@@ -54,10 +54,10 @@
         </div>
 
         @if ($user instanceof \Illuminate\Contracts\Auth\MustVerifyEmail && ! $user->hasVerifiedEmail())
-            <div class="rounded-xl border border-amber-400/25 bg-amber-400/5 px-4 py-3 text-sm text-amber-200">
+            <div class="rounded-xl border border-amber-300 bg-amber-50 px-4 py-3 text-sm text-amber-700">
                 <p>
                     Tu correo electrónico no está verificado.
-                    <button form="send-verification" class="font-semibold underline underline-offset-2 hover:text-white">
+                    <button form="send-verification" class="font-semibold underline underline-offset-2 hover:text-neutral-900">
                         Reenviar correo de verificación
                     </button>
                 </p>
@@ -78,15 +78,15 @@
         @endif
 
         @if ($user->hasRole('student'))
-            <div class="rounded-xl border border-white/5 bg-white/[0.02] px-4 py-3">
+            <div class="rounded-xl border border-neutral-200 bg-neutral-50 px-4 py-3">
                 <p class="text-xs font-semibold uppercase tracking-wide text-neutral-500">Año de la carrera</p>
-                <p class="mt-1 text-sm font-medium text-neutral-100">
+                <p class="mt-1 text-sm font-medium text-neutral-900">
                     {{ $user->career_year ? $user->career_year.'° año' : 'Sin definir' }}
                 </p>
             </div>
         @endif
 
-        <div class="flex flex-wrap items-center justify-end gap-3 border-t border-white/5 pt-4">
+        <div class="flex flex-wrap items-center justify-end gap-3 border-t border-neutral-200 pt-4">
             <button type="submit" class="btn-primary">
                 Guardar cambios
             </button>

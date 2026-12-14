@@ -1,7 +1,7 @@
 <x-guest-layout>
     <div class="text-center">
         <span class="eyebrow">IDEATÓN</span>
-        <h1 class="mt-2 text-2xl font-bold tracking-tight text-white">Ingresar</h1>
+        <h1 class="mt-2 text-2xl font-bold tracking-tight text-neutral-900">Ingresar</h1>
         <p class="mt-1 text-sm text-neutral-500">Conectá necesidades reales con talento en formación.</p>
     </div>
 
@@ -21,12 +21,12 @@
         </div>
         <div class="flex items-center justify-between">
             <label for="remember_me" class="inline-flex items-center gap-2">
-                <input id="remember_me" type="checkbox" class="h-4 w-4 rounded border-white/15 bg-ink-900 text-accent focus:ring-accent/40" name="remember">
-                <span class="text-sm text-neutral-400">{{ __('Recordarme') }}</span>
+                <input id="remember_me" type="checkbox" class="h-4 w-4 rounded border-2 border-neutral-500 bg-white text-amber-600 focus:ring-2 focus:ring-amber-400" name="remember">
+                <span class="text-sm text-neutral-500">{{ __('Recordarme') }}</span>
             </label>
 
             @if (Route::has('password.request'))
-                <a class="text-sm text-neutral-500 transition hover:text-accent" href="{{ route('password.request') }}">{{ __('¿Olvidaste tu contraseña?') }}</a>
+                <a class="text-sm text-neutral-500 transition hover:text-amber-700" href="{{ route('password.request') }}">{{ __('¿Olvidaste tu contraseña?') }}</a>
             @endif
         </div>
 
@@ -34,9 +34,9 @@
 
         <p class="pt-2 text-center text-sm text-neutral-500">
             ¿No tenés cuenta?
-            <a href="{{ route('register') }}" class="font-semibold text-accent hover:text-white">Registrate</a>
+            <a href="{{ route('register') }}" class="font-semibold text-amber-700 hover:text-neutral-900">Registrate</a>
             <span class="text-neutral-700">·</span>
-            <a href="{{ route('ideas.index') }}" class="text-neutral-400 underline underline-offset-2 hover:text-white">Explorar proyectos</a>
+            <a href="{{ route('ideas.index') }}" class="text-neutral-500 underline underline-offset-2 hover:text-neutral-900">Explorar proyectos</a>
         </p>
     </form>
 </x-guest-layout>

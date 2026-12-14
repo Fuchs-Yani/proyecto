@@ -29,7 +29,7 @@
 
         @if ($projects->isEmpty())
             <div class="panel p-10 text-center">
-                <p class="text-sm text-neutral-400">
+                <p class="text-sm text-neutral-500">
                     {{ request()->filled('search')
                         ? 'No se encontraron proyectos terminados con ese criterio.'
                         : 'Todavía no hay proyectos terminados.' }}
@@ -47,13 +47,13 @@
 
                     <a href="{{ route('completed.show', $project) }}"
                         class="panel group flex flex-col overflow-hidden transition hover:border-accent/30 hover:shadow-lg hover:shadow-black/30">
-                        <div class="relative aspect-video overflow-hidden bg-gradient-to-br from-accent/15 via-ink-850 to-aqua/10">
+                        <div class="relative aspect-video overflow-hidden bg-gradient-to-br from-accent/15 via-white to-aqua/10">
                             @if ($imageUrl)
                                 <img src="{{ $imageUrl }}" alt="Sistema terminado: {{ $project->title }}"
                                     class="h-full w-full object-cover transition duration-300 group-hover:scale-[1.02]">
                             @else
                                 <div class="flex h-full items-center justify-center">
-                                    <span class="text-3xl font-black text-accent/70">{{ \Illuminate\Support\Str::upper(\Illuminate\Support\Str::substr($project->title, 0, 2)) }}</span>
+                                    <span class="text-3xl font-black text-amber-700/70">{{ \Illuminate\Support\Str::upper(\Illuminate\Support\Str::substr($project->title, 0, 2)) }}</span>
                                 </div>
                             @endif
                         </div>
@@ -61,7 +61,7 @@
                         <div class="flex flex-1 flex-col gap-2 p-4">
                             <div>
                                 <div class="flex flex-wrap items-center gap-2">
-                                    <h3 class="font-bold leading-snug text-white transition group-hover:text-accent">{{ $project->title }}</h3>
+                                    <h3 class="font-bold leading-snug text-neutral-900 transition group-hover:text-amber-700">{{ $project->title }}</h3>
                                     <span class="badge badge-accent">Terminado ✓</span>
                                 </div>
                                 <p class="mt-1 text-xs text-neutral-500">
@@ -69,9 +69,9 @@
                                 </p>
                             </div>
 
-                            <p class="text-sm text-neutral-400">{{ \Illuminate\Support\Str::limit($project->description, 140) }}</p>
+                            <p class="text-sm text-neutral-500">{{ \Illuminate\Support\Str::limit($project->description, 140) }}</p>
 
-                            <div class="mt-auto flex flex-wrap items-center justify-between gap-2 border-t border-white/5 pt-2 text-xs text-neutral-500">
+                            <div class="mt-auto flex flex-wrap items-center justify-between gap-2 border-t border-neutral-200 pt-2 text-xs text-neutral-500">
                                 <span>{{ $teamCount }} {{ $teamCount === 1 ? 'integrante' : 'integrantes' }}</span>
                                 <span>
                                     @if ($project->completed_at)

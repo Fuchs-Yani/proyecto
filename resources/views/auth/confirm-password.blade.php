@@ -1,7 +1,7 @@
 <x-guest-layout>
     <div class="text-center">
         <span class="eyebrow">IDEATÓN</span>
-        <h1 class="mt-2 text-2xl font-bold tracking-tight text-white">Confirmá tu contraseña</h1>
+        <h1 class="mt-2 text-2xl font-bold tracking-tight text-neutral-900">Confirmá tu contraseña</h1>
         <p class="mt-2 text-sm text-neutral-500">
             Esta es un área segura. Ingresá tu contraseña antes de continuar.
         </p>

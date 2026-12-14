@@ -1,6 +1,6 @@
 <section>
     <header>
-        <h3 class="text-base font-bold text-white">Cambiar contraseña</h3>
+        <h3 class="text-base font-bold text-neutral-900">Cambiar contraseña</h3>
         <p class="mt-1 text-sm text-neutral-500">Usá una contraseña larga y difícil de adivinar.</p>
     </header>
 
@@ -28,7 +28,7 @@
             </div>
         </div>
 
-        <div class="flex justify-end border-t border-white/5 pt-4">
+        <div class="flex justify-end border-t border-neutral-200 pt-4">
             <button type="submit" class="btn-primary">
                 Actualizar contraseña
             </button>

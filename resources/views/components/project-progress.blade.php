@@ -46,14 +46,14 @@
         'approved' => 'bg-accent',
         'pending' => 'bg-amber-400',
         'rejected' => 'bg-coral',
-        'empty' => 'bg-white/10',
+        'empty' => 'bg-neutral-200',
     ];
 
     $cardColors = [
-        'approved' => 'border-accent/25 bg-accent/5 text-accent',
-        'pending' => 'border-amber-400/25 bg-amber-400/5 text-amber-300',
-        'rejected' => 'border-coral/25 bg-coral/5 text-coral',
-        'empty' => 'border-white/5 bg-white/[0.02] text-neutral-500',
+        'approved' => 'border-amber-300 bg-amber-50 text-amber-700',
+        'pending' => 'border-amber-300 bg-amber-50 text-amber-700',
+        'rejected' => 'border-rose-300 bg-rose-50 text-rose-600',
+        'empty' => 'border-neutral-200 bg-neutral-50 text-neutral-500',
     ];
 
     $stateLabels = [
@@ -64,10 +64,10 @@
     ];
 @endphp
 
-<section {{ $attributes->merge(['class' => 'space-y-3 rounded-2xl border border-white/5 bg-ink-850 p-4']) }}>
+<section {{ $attributes->merge(['class' => 'space-y-3 rounded-2xl border border-neutral-200 bg-ink-850 p-4']) }}>
     <div class="flex flex-wrap items-start justify-between gap-3">
         <div>
-            <h3 class="font-bold text-white">{{ $title }}</h3>
+            <h3 class="font-bold text-neutral-900">{{ $title }}</h3>
             <p class="text-sm text-neutral-500">{{ $subtitle }}</p>
         </div>
         <span class="badge badge-accent px-3 py-1 text-sm font-bold">
@@ -104,7 +104,7 @@
         @foreach ($stageRows as $stage)
             <li class="rounded-lg border px-2 py-2 {{ $cardColors[$stage['state']] }}">
                 <div class="flex items-center gap-1.5">
-                    <span class="flex h-5 w-5 shrink-0 items-center justify-center rounded-full text-[10px] font-bold text-ink-950 {{ $barColors[$stage['state']] }}">
+                    <span class="flex h-5 w-5 shrink-0 items-center justify-center rounded-full text-[10px] font-bold text-neutral-900 {{ $barColors[$stage['state']] }}">
                         {{ $stage['state'] === 'approved' ? '✓' : $loop->iteration }}
                     </span>
                     <span class="text-xs font-semibold">{{ $stage['label'] }}</span>
