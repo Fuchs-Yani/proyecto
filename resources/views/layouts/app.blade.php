@@ -8,6 +8,7 @@
         <link rel="preconnect" href="https://fonts.bunny.net">
         <link href="https://fonts.bunny.net/css?family=figtree:400,500,600,700&display=swap" rel="stylesheet" />
         @vite(['resources/css/app.css', 'resources/js/app.js'])
+        @include('layouts.partials.theme-init')
     </head>
     <body @class(['surface-grid', 'min-h-screen bg-ink-950 font-sans text-neutral-800 antialiased', 'app-shell' => auth()->check()])>
         @if (auth()->check() && auth()->user()->hasRole('profesor'))
@@ -20,7 +21,10 @@
                             <span class="h-2 w-2 rounded-full bg-accent glow-accent"></span>
                             IDEATÓN
                         </a>
+                    <div class="flex items-center gap-2">
+                        <x-theme-toggle />
                         <button type="button" @click="open = true" class="rounded-lg border border-neutral-200 p-2 text-neutral-700 transition hover:bg-neutral-100" aria-label="Abrir menú">☰</button>
+                    </div>
                     </div>
 
                     @isset($header)

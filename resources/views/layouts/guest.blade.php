@@ -8,6 +8,7 @@
         <link rel="preconnect" href="https://fonts.bunny.net">
         <link href="https://fonts.bunny.net/css?family=figtree:400,500,600,700&display=swap" rel="stylesheet" />
         @vite(['resources/css/app.css', 'resources/js/app.js'])
+        @include('layouts.partials.theme-init')
     </head>
     <body class="min-h-screen bg-ink-950 font-sans text-neutral-800 antialiased">
         <div class="surface-grid min-h-screen">
@@ -17,7 +18,10 @@
                         <span class="h-2 w-2 rounded-full bg-accent glow-accent"></span>
                         IDEATÓN
                     </a>
-                    <a href="/" class="text-sm text-neutral-500 transition hover:text-neutral-900">Volver al inicio</a>
+                    <div class="flex items-center gap-2">
+                        <x-theme-toggle />
+                        <a href="/" class="text-sm text-neutral-500 transition hover:text-neutral-900">Volver al inicio</a>
+                    </div>
                 </div>
             </header>
 

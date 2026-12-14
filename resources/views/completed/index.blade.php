@@ -47,7 +47,7 @@
 
                     <a href="{{ route('completed.show', $project) }}"
                         class="panel group flex flex-col overflow-hidden transition hover:border-accent/30 hover:shadow-lg hover:shadow-black/30">
-                        <div class="relative aspect-video overflow-hidden bg-gradient-to-br from-accent/15 via-white to-aqua/10">
+                        <div class="relative aspect-video overflow-hidden bg-gradient-to-br from-accent/15 via-ink-850 to-aqua/10">
                             @if ($imageUrl)
                                 <img src="{{ $imageUrl }}" alt="Sistema terminado: {{ $project->title }}"
                                     class="h-full w-full object-cover transition duration-300 group-hover:scale-[1.02]">

@@ -18,7 +18,7 @@
     <div class="relative h-44 w-44 shrink-0">
         <svg viewBox="0 0 200 200" class="h-44 w-44 -rotate-90" role="img"
             aria-label="{{ $ariaLabel }}">
-            <circle cx="100" cy="100" r="{{ $radius }}" fill="none" stroke="rgba(15,23,42,0.09)" stroke-width="26" />
+            <circle class="text-neutral-200" cx="100" cy="100" r="{{ $radius }}" fill="none" stroke="currentColor" stroke-width="26" />
 
             @if ($total > 0)
                 @foreach ($segments as $segment)

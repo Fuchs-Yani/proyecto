@@ -33,6 +33,7 @@
                 </div>
             </div>
             <div class="hidden items-center gap-3 sm:flex">
+                <x-theme-toggle />
                 @auth
                     <x-notification-bell class="p-2" />
                     <span class="badge badge-accent">{{ auth()->user()->roleLabel() }}</span>
@@ -56,6 +57,7 @@
                 @endauth
             </div>
             <div class="-me-2 flex items-center sm:hidden">
+                <x-theme-toggle class="me-2" />
                 <button @click="open = ! open" class="rounded-lg border border-neutral-200 p-2 text-neutral-700" aria-label="Abrir menú">☰</button>
             </div>
         </div>

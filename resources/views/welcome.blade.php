@@ -7,6 +7,7 @@
     @if (file_exists(public_path('build/manifest.json')) || file_exists(public_path('hot')))
         @vite(['resources/css/app.css', 'resources/js/app.js'])
     @endif
+    @include('layouts.partials.theme-init')
 </head>
 <body class="min-h-screen bg-ink-950 font-sans text-neutral-800 antialiased">
     {{-- NAV --}}
@@ -17,6 +18,7 @@
                 IDEATÓN
             </a>
             <nav class="flex items-center gap-3 text-sm">
+                <x-theme-toggle />
                 @auth
                     <a href="{{ url('/dashboard') }}" class="btn-primary py-2">Panel</a>
                 @else
