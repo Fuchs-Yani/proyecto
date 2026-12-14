@@ -9,7 +9,7 @@
         <link href="https://fonts.bunny.net/css?family=figtree:400,500,600,700&display=swap" rel="stylesheet" />
         @vite(['resources/css/app.css', 'resources/js/app.js'])
     </head>
-    <body @class(['min-h-screen bg-ink-950 font-sans text-neutral-800 antialiased', 'app-shell' => auth()->check()])>
+    <body @class(['surface-grid', 'min-h-screen bg-ink-950 font-sans text-neutral-800 antialiased', 'app-shell' => auth()->check()])>
         @if (auth()->check() && auth()->user()->hasRole('profesor'))
             <div x-data="{ open: false }" class="min-h-screen lg:flex">
                 @include('layouts.professor-sidebar')
@@ -41,7 +41,7 @@
                 </div>
             </div>
         @else
-            <div class="surface-grid flex min-h-screen flex-col">
+            <div class="flex min-h-screen flex-col">
                 @include('layouts.navigation')
 
                 @isset($header)
